@@ -1,0 +1,2435 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototyp</title>
+<style>
+/* =========================================================
+   Design tokens – Apple-inspired (apple.com: #1d1d1f text, #6e6e73 secondary,
+   #f5f5f7 surfaces, pill buttons, tight tracking, system font)
+   ========================================================= */
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #6e6e73;
+  --line: #d2d2d7;
+  --hair: rgba(60, 60, 67, .14);
+  --fill: #f5f5f7;
+  --fill-2: #e8e8ed;
+  --bg: #f5f5f7;
+  --blue: #0071e3;
+  --mailblue: #007aff;          /* iOS system blue */
+  --link: #0066cc;              /* text links: 5.6:1 on white */
+  --ios-green: #34c759;
+  --ios-red: #ff3b30;
+  /* Plateful */
+  --coral: #cf4326;            /* white text on it: 4.7:1 */
+  --coral-dark: #a93319;
+  --coral-soft: #fdf0ec;
+  /* Grünmarkt */
+  --green: #1f7a4d;
+  --green-dark: #155c39;
+  --green-soft: #e8f3ec;
+  --err: #d70015;
+  --err-soft: #fff1f0;
+  --focus: #0071e3;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --spring: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { background: #050507; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1.4px 1.4px at 64% 82%, rgba(255,255,255,.4), transparent 60%),
+    radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(1px 1px at 92% 58%, rgba(255,255,255,.4), transparent 60%),
+    radial-gradient(1px 1px at 44% 36%, rgba(255,255,255,.25), transparent 60%),
+    radial-gradient(1.2px 1.2px at 6% 90%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(55% 42% at 50% -4%, rgba(132,156,255,.26) 0%, rgba(132,156,255,0) 70%),
+    radial-gradient(38% 44% at 8% 62%, rgba(158,112,255,.16) 0%, rgba(158,112,255,0) 70%),
+    radial-gradient(40% 46% at 94% 74%, rgba(238,95,63,.13) 0%, rgba(238,95,63,0) 70%),
+    radial-gradient(70% 30% at 50% 104%, rgba(190,200,220,.12) 0%, rgba(190,200,220,0) 70%),
+    repeating-linear-gradient(112deg, rgba(255,255,255,.014) 0 1px, rgba(255,255,255,0) 1px 4px),
+    linear-gradient(180deg, #0d0d12 0%, #060608 48%, #0b0b0f 100%);
+}
+body {
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -.022em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+b, strong { font-weight: 600; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 60%, transparent); outline-offset: 2px; }
+svg { display: block; }
+
+/* ---------- Page ---------- */
+.page-head { position: relative; text-align: center; padding: 34px 16px 6px; user-select: none; -webkit-user-select: none; }
+.lang-toggle { position: absolute; top: 24px; right: 24px; display: flex; background: rgba(118, 118, 128, .32); border-radius: 10px; padding: 2px; }
+.lang-toggle button { border: 0; background: transparent; border-radius: 8px; min-height: 32px; min-width: 46px; padding: 0 12px; font-size: 14px; font-weight: 500; color: #f5f5f7; cursor: pointer; transition: background .2s var(--ease); }
+.lang-toggle button[aria-pressed="true"] { background: #636366; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
+.lang-toggle button:focus-visible { outline: 2px solid #f5f5f7; outline-offset: 1px; }
+@media (max-width: 900px) { .lang-toggle { top: 14px; right: 12px; } }
+.page-head h1 { font-size: 15px; font-weight: 600; color: rgba(245,245,247,.5); margin: 0; letter-spacing: .01em; }
+
+.switcher {
+  display: none; justify-content: center; position: relative;
+  margin: 10px auto 6px; background: rgba(118, 118, 128, .32); border-radius: 10px; padding: 2px; width: max-content;
+}
+.switcher button { border: 0; background: transparent; border-radius: 8px; min-height: 36px; padding: 0 26px; font-size: 15px; font-weight: 500; color: #f5f5f7; transition: background .2s var(--ease); }
+.switcher button[aria-pressed="true"] { background: #636366; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
+.switcher .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ios-red); margin-left: 6px; vertical-align: 1px; }
+
+.stage { display: flex; justify-content: center; align-items: flex-start; gap: 72px; padding: 22px 16px 56px; }
+.device { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.device-label { font-size: 21px; font-weight: 600; letter-spacing: -.01em; color: #f5f5f7; }
+
+/* ---------- iPhone ---------- */
+.phone {
+  position: relative; flex: none;
+  width: 396px; height: 820px; padding: 12px;
+  border-radius: 62px;
+  background: linear-gradient(145deg, #b4b4ba 0%, #55555a 14%, #1c1c1e 34%, #0c0c0d 52%, #2c2c2e 72%, #7c7c82 90%, #c2c2c8 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.28) inset,
+    0 0 0 5px #08080a inset,
+    0 0 0 1px rgba(0,0,0,.6),
+    0 50px 90px -30px rgba(0,0,0,.9),
+    0 0 120px -30px rgba(132,156,255,.38);
+}
+.phone::before, .phone::after { content: ""; position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #4a4a4f, #9a9aa0); }
+.phone::before { left: -3px; top: 178px; height: 62px; box-shadow: 0 82px 0 0 #6a6a70, 0 -66px 0 -14px #6a6a70; }
+.phone::after { right: -3px; top: 232px; height: 98px; }
+.screen {
+  position: relative; width: 100%; height: 100%; background: #fff; border-radius: 50px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transform: translateZ(0); /* contains position:fixed overlays inside the phone */
+}
+.statusbar { position: relative; flex: none; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 40px; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; background: var(--sb, #fff); transition: background .25s var(--ease), color .25s var(--ease); }
+.statusbar .island { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 112px; height: 33px; border-radius: 20px; background: #000; }
+.statusbar .icons { display: flex; gap: 6px; align-items: center; }
+.statusbar .bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+.statusbar .bars i { display: block; width: 3.2px; background: currentColor; border-radius: 1px; }
+.statusbar .batt { position: relative; width: 26px; height: 13px; border: 1.2px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 4.5px; padding: 1.2px; }
+.statusbar .batt::after { content: ""; position: absolute; right: -3.5px; top: 3.5px; width: 2px; height: 4.5px; border-radius: 0 1.5px 1.5px 0; background: color-mix(in srgb, currentColor 45%, transparent); }
+.statusbar .batt i { display: block; height: 100%; width: 100%; background: currentColor; border-radius: 2.6px; }
+.viewport { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; position: relative; display: flex; flex-direction: column; scrollbar-width: none; }
+.viewport::-webkit-scrollbar { display: none; }
+.viewport > * { flex-shrink: 0; }
+.viewport.enter > *:not(.overlay) { animation: screen-in .34s var(--spring) both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.homebar { flex: none; height: 26px; display: flex; align-items: center; justify-content: center; border: 0; background: var(--hb, #fff); padding: 0; width: 100%; transition: background .25s var(--ease); }
+.homebar i { width: 136px; height: 5px; border-radius: 3px; background: var(--hb-ink, #1d1d1f); }
+
+/* per-screen chrome colours */
+.screen[data-kind="chrome"] { --sb: #f9f9f9; }
+.screen[data-kind="home"] {
+  --sb: transparent; --hb: transparent; --hb-ink: #fff; color: #fff;
+  background:
+    radial-gradient(90% 60% at 12% 4%, #8ec5ff 0%, rgba(142,197,255,0) 62%),
+    radial-gradient(80% 55% at 96% 26%, #b79bff 0%, rgba(183,155,255,0) 60%),
+    radial-gradient(110% 60% at 50% 104%, #ffa6c9 0%, rgba(255,166,201,0) 62%),
+    linear-gradient(180deg, #3d73e6 0%, #5b56d8 55%, #8a4fc9 100%);
+}
+
+.quitbar { flex: none; padding: 8px 16px 4px; background: #fff; border-top: .5px solid var(--hair); display: none; }
+.quitbar.show { display: block; }
+.quitbar button { width: 100%; min-height: 44px; border: 0; background: var(--fill); border-radius: 980px; color: var(--ink-2); font-size: 15px; font-weight: 500; transition: background .15s; }
+.quitbar button:active { background: var(--fill-2); }
+
+@media (max-width: 900px) {
+  .switcher { display: flex; }
+  .page-head { padding-top: 14px; }
+  .stage { gap: 0; padding: 8px 0 0; }
+  .device { display: none; }
+  .device.active { display: flex; }
+  .device-label { display: none; }
+  .phone { width: min(430px, 100vw); height: calc(100dvh - 96px); min-height: 520px; border-radius: 0; padding: 0; box-shadow: none; background: transparent; }
+  .phone::before, .phone::after { display: none; }
+  .screen { border-radius: 22px 22px 0 0; }
+  .statusbar { display: none; }
+  #dev-lea .homebar { display: none; }
+}
+
+/* Participant mode: only Sandra's phone, nothing else on the page (panel: «Ansicht») */
+body.mode-sandra .page-head, body.mode-sandra .switcher, body.mode-sandra #dev-lea, body.mode-sandra .device-label { display: none !important; }
+body.mode-sandra #dev-sandra { display: flex; }
+body.mode-sandra .stage { padding-top: 40px; }
+@media (max-width: 900px) {
+  body.mode-sandra .stage { padding: 0; }
+  body.mode-sandra .phone { height: 100dvh; }
+  body.mode-sandra .screen { border-radius: 0; }
+}
+.export-box { width: 100%; min-height: 120px; margin-top: 8px; border: 1px solid #c7c7cc; border-radius: 12px; padding: 10px; font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; resize: vertical; background: #fff; }
+
+/* ---------- Shared UI ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 52px; padding: 13px 22px; border: 0; border-radius: 980px;
+  font-size: 17px; font-weight: 600; text-align: center; line-height: 1.25;
+  transition: transform .12s var(--ease), filter .15s var(--ease), background .15s var(--ease);
+}
+.btn:active { transform: scale(.98); filter: brightness(.94); }
+.btn + .btn { margin-top: 10px; }
+.btn-primary { background: var(--coral); color: #fff; }
+.btn-secondary { background: var(--fill); color: var(--ink); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-link { background: transparent; color: var(--mailblue); min-height: 48px; font-weight: 400; }
+.btn-sm { min-height: 40px; font-size: 15px; padding: 8px 18px; width: auto; display: inline-flex; }
+.pad { padding: 8px 22px 28px; }
+.muted { color: var(--ink-3); }
+.small { font-size: 14px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px 2px; color: var(--ink-2); }
+.field input, .field select {
+  width: 100%; min-height: 52px; border: 1px solid #c7c7cc; border-radius: 13px; padding: 10px 14px; background: #fff;
+  transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none;
+}
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.field input::placeholder { color: #a1a1a6; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0,113,227,.16); }
+
+/* Overlays inside a phone */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.32); z-index: 10; display: flex; animation: fade .2s var(--ease) both; }
+@keyframes fade { from { opacity: 0; } }
+.overlay.center { align-items: center; justify-content: center; padding: 28px; }
+.overlay.bottom { align-items: flex-end; }
+.dialog { background: rgba(255,255,255,.96); border-radius: 22px; padding: 22px 20px 12px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: pop .26s var(--spring) both; }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.dialog h4 { margin: 0 0 4px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.sheet { background: #fff; border-radius: 26px 26px 0 0; width: 100%; padding: 8px 0 26px; animation: sheet .34s var(--spring) both; }
+@keyframes sheet { from { transform: translateY(40%); opacity: .4; } }
+.sheet .grip { width: 36px; height: 5px; border-radius: 3px; background: #d1d1d6; margin: 2px auto 14px; }
+.sheet h4 { margin: 0; padding: 0 22px 10px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.sheet .sec { padding: 8px 22px 6px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+
+/* SF-style symbols */
+.sym { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.sym svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* =========================================================
+   PLATEFUL (Lea's app + Plateful web pages)
+   ========================================================= */
+.pf-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 22px 6px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.pf-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; color: var(--ink); }
+.pf-back { display: flex; align-items: center; justify-content: center; border: 0; background: none; width: 40px; height: 40px; margin-left: -14px; color: var(--coral); }
+.pf-back .sym { width: 24px; height: 24px; }
+.pf-back .sym svg { stroke-width: 2.4; }
+.pf-h { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.019em; margin: 10px 0 18px; }
+.pf-empty { text-align: center; padding: 30px 14px 30px; color: var(--ink-3); background: var(--fill); border-radius: 24px; margin-bottom: 18px; }
+.pf-empty .ill { width: 88px; height: 88px; border-radius: 50%; background: #fff; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(238,95,63,.18); }
+.choice { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; border: 0; background: var(--fill); border-radius: 20px; padding: 16px; margin-bottom: 12px; transition: transform .12s var(--ease), background .15s; }
+.choice:not([disabled]):active { transform: scale(.985); background: var(--fill-2); }
+.choice .ci { flex: none; width: 46px; height: 46px; border-radius: 13px; background: #fff; color: var(--ink-2); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.choice .ci .sym, .choice .ci svg { width: 24px; height: 24px; }
+.choice .ct { font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
+.choice .cs { color: var(--ink-3); font-size: 14px; line-height: 1.35; display: inline-block; margin-top: 2px; }
+.choice .chev { margin-left: auto; color: #c4c4c7; flex: none; }
+.choice .chev .sym { width: 16px; height: 16px; }
+.choice .chev .sym svg { stroke-width: 2.6; }
+.choice.rec { background: var(--coral-soft); box-shadow: 0 0 0 1.5px rgba(238,95,63,.35) inset; }
+.choice.rec .ci { color: var(--coral); }
+.choice.rec .chev { color: var(--coral); }
+.choice[disabled] { opacity: .5; cursor: default; }
+.choice .soon { margin-left: auto; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.badge-rec { display: inline-block; background: var(--coral); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .01em; border-radius: 980px; padding: 2px 8px; margin-left: 8px; vertical-align: 2px; }
+.file-row { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; background: #fff; padding: 12px 22px; text-align: left; min-height: 64px; transition: background .15s; }
+.file-row:active { background: var(--fill); }
+.file-row b { font-weight: 500; }
+.alert-err { background: var(--err-soft); padding: 16px 18px; border-radius: 18px; margin-bottom: 14px; color: var(--ink-2); }
+.alert-err b { display: block; color: var(--err); font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+.file-chip { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--fill); border-radius: 16px; margin-bottom: 14px; font-size: 15px; color: var(--ink-2); }
+.tip { background: var(--coral-soft); border-radius: 18px; padding: 16px 18px; margin-bottom: 20px; }
+.tip b { color: var(--coral-dark); }
+.info { background: var(--fill); border-radius: 18px; padding: 16px 18px; margin: 0 0 20px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+.sms-preview { background: #e9e9eb; border-radius: 20px; padding: 12px 16px; margin: 4px 0 20px; font-size: 16px; line-height: 1.4; white-space: pre-line; }
+.sms-preview .sender { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; white-space: normal; }
+details.more { margin-top: 8px; }
+details.more summary { min-height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--coral-dark); font-size: 16px; list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more ol { margin: 6px 0 0; padding: 14px 18px 8px 38px; color: var(--ink-2); font-size: 15px; background: var(--fill); border-radius: 18px; }
+details.more li { margin-bottom: 8px; padding-left: 2px; }
+
+.stepper { list-style: none; margin: 4px 0 22px; padding: 18px 16px 2px; background: var(--fill); border-radius: 24px; }
+.stepper li { position: relative; display: flex; gap: 14px; padding-bottom: 20px; }
+.stepper li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 32px; bottom: 2px; width: 2px; border-radius: 1px; background: #d9d9de; }
+.stepper li.done:not(:last-child)::before { background: var(--ios-green); }
+.stepper .mk { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; background: #fff; color: #a1a1a6; box-shadow: 0 0 0 1.5px #d2d2d7 inset; }
+.stepper li.done .mk { background: var(--ios-green); color: #fff; box-shadow: none; }
+.stepper li.current .mk { color: var(--coral); box-shadow: 0 0 0 2px var(--coral) inset, 0 0 0 5px rgba(238,95,63,.14); }
+.stepper li.fail .mk { background: var(--ios-red); color: #fff; box-shadow: none; }
+.stepper .st { font-weight: 500; line-height: 1.3; padding-top: 3px; }
+.stepper li.current .st { font-weight: 600; }
+.stepper li.pending .st { color: var(--ink-3); }
+.stepper .sd { font-size: 14px; color: var(--ink-3); line-height: 1.4; margin-top: 2px; }
+.stepper .sb { margin-top: 10px; }
+.stepper .btn-secondary { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.note { font-size: 13px; line-height: 1.45; color: var(--ink-3); padding: 0 6px; }
+
+.stat { background: linear-gradient(135deg, #dd5733 0%, var(--coral) 50%, #b23a20 100%); color: #fff; border-radius: 24px; padding: 20px; margin-bottom: 26px; box-shadow: 0 14px 30px -12px rgba(238,95,63,.55); }
+.stat .big { font-size: 26px; font-weight: 700; letter-spacing: -.025em; display: block; line-height: 1.15; margin-bottom: 6px; }
+.stat .muted { color: #fff; }
+.sec-h { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 12px; }
+.bar-row { margin-bottom: 12px; font-size: 15px; }
+.bar-row .bl { display: flex; justify-content: space-between; gap: 8px; }
+.bar-row .bl .muted { font-variant-numeric: tabular-nums; }
+.bar-row .bt { height: 8px; background: var(--fill-2); border-radius: 4px; margin-top: 5px; overflow: hidden; }
+.bar-row .bt i { display: block; height: 100%; background: linear-gradient(90deg, #ff8a5c, var(--coral)); border-radius: 4px; }
+table.mt { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 22px; }
+table.mt th, table.mt td { padding: 9px 4px; border-bottom: .5px solid var(--hair); text-align: left; }
+table.mt th { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+table.mt td.n, table.mt th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.csv { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: 0; line-height: 1.6; background: var(--fill); border-radius: 14px; padding: 12px 14px; overflow-x: auto; white-space: pre; margin: 0 22px 16px; }
+
+/* Plateful web pages on Sandra's phone */
+.pfw-head { display: flex; align-items: center; gap: 8px; padding: 14px 22px 4px; font-weight: 700; font-size: 17px; letter-spacing: -.02em; color: var(--ink); }
+.pfw { padding: 14px 22px 10px; flex: 1; font-size: 17px; }
+.pfw h2 { font-size: 28px; line-height: 1.14; font-weight: 700; letter-spacing: -.019em; margin: 0 0 20px; }
+.pfw p { margin: 0 0 12px; }
+.facts { list-style: none; margin: 0 0 18px; padding: 4px 16px; background: var(--fill); border-radius: 22px; }
+.facts li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; }
+.facts li + li { border-top: .5px solid var(--hair); }
+.facts li .em { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: var(--coral); padding: 7px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.facts .ex-btn, .ex-btn { border: 0; background: none; color: var(--link); padding: 6px 0; min-height: 40px; font-size: 16px; }
+.example { background: #fff; border-radius: 14px; padding: 8px 14px; font-size: 15px; margin-top: 2px; }
+.example div { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding: 6px 0; }
+.example div + div { border-top: .5px solid var(--hair); }
+.example div span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.example small { display: block; color: var(--ink-3); font-size: 12px; }
+.goodtoknow { background: var(--fill); border-radius: 18px; padding: 14px 18px; margin-top: 16px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.nextbox { background: var(--coral-soft); border-radius: 22px; padding: 18px 18px 10px; margin-bottom: 20px; }
+.nextbox > b { font-size: 17px; letter-spacing: -.02em; }
+ul.checks { list-style: none; margin: 8px 0 0; padding: 0; }
+ul.checks li + li { border-top: .5px solid rgba(201,70,42,.16); }
+.check-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none; padding: 12px 0; min-height: 48px; font-size: 16px; line-height: 1.4; color: inherit; }
+.check-item .ck { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+.check-item .tx { flex: 1; }
+.check-item .more { flex: none; width: 24px; height: 24px; color: var(--coral-dark); opacity: .75; margin-top: 0; }
+.how-info { background: #fff; border-radius: 16px; padding: 14px 16px; margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); animation: reveal .28s var(--spring) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+.how-info .basis { margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--hair); font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.fold { margin-top: 18px; background: var(--fill); border-radius: 18px; padding: 0 16px; }
+.fold-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; border: 0; background: none; min-height: 50px; padding: 10px 0; font-size: 16px; color: var(--ink); }
+.fold-btn + .fold-btn, .fold-body + .fold-btn { border-top: .5px solid var(--hair); }
+.fchev { flex: none; width: 14px; height: 14px; color: #a1a1a6; transition: transform .25s var(--spring); }
+.fchev.open { transform: rotate(90deg); }
+.fchev svg { stroke-width: 2.6 !important; }
+.fold-body { padding: 2px 0 16px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); animation: reveal .28s var(--spring) both; }
+.fold-body ul { margin: 6px 0 0; padding-left: 20px; }
+.fold-body li { margin-bottom: 4px; }
+.req { font-size: 13.5px; line-height: 1.45; background: #fff; border-radius: 12px; padding: 12px 14px; }
+.req .k { color: var(--ink-3); }
+.req-body { white-space: pre-line; margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--hair); }
+.pfw-foot { text-align: center; padding: 8px 22px 22px; }
+.pfw-foot button { border: 0; background: none; color: var(--ink-3); font-size: 13px; min-height: 40px; text-decoration: underline; text-underline-offset: 2px; }
+.big-ok { width: 68px; height: 68px; border-radius: 50%; background: var(--ios-green); color: #fff; font-size: 34px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin: 16px 0 20px; box-shadow: 0 12px 28px -8px rgba(52,199,89,.6); animation: pop .4s var(--spring) both; }
+.confirmed { color: var(--green-dark); font-weight: 600; margin-top: 6px; }
+.future-tag { display: inline-block; background: #fff4cc; color: #6b5500; font-size: 12px; font-weight: 600; border-radius: 980px; padding: 4px 10px; margin-bottom: 14px; }
+
+/* =========================================================
+   iOS – Sandra's phone
+   ========================================================= */
+.home { min-height: 100%; flex: 1; display: flex; flex-direction: column; padding: 4px 14px 14px; color: #fff; }
+.home-date { text-align: center; margin: 14px 0 26px; text-shadow: 0 1px 12px rgba(0,0,0,.12); }
+.home-date .day { font-size: 20px; font-weight: 600; letter-spacing: -.01em; opacity: .92; }
+.home-date .clock { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -.035em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.home-date { display: flex; flex-direction: column-reverse; }
+.notif { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; color: var(--ink); background: rgba(255,255,255,.74); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); border: 0; border-radius: 24px; padding: 13px 15px; margin-bottom: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.1); transition: transform .12s var(--ease); animation: notif-in .5s var(--spring) both; }
+@keyframes notif-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+.notif:active { transform: scale(.98); }
+.notif .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.notif .ico svg { width: 24px; height: 24px; }
+.notif .meta { font-size: 13px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 8px; }
+.notif .meta b { color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.notif .txt { font-size: 15px; line-height: 1.33; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.notif .txt b { font-weight: 600; }
+.home-empty { text-align: center; color: rgba(255,255,255,.8); font-size: 15px; margin-top: 6px; }
+.dock { margin: auto 0 0; background: rgba(255,255,255,.26); -webkit-backdrop-filter: saturate(160%) blur(26px); backdrop-filter: saturate(160%) blur(26px); border-radius: 34px; padding: 14px 12px 10px; display: flex; justify-content: space-around; }
+.app-ico { display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; padding: 0; min-width: 72px; transition: transform .12s var(--ease); }
+.app-ico:active { transform: scale(.92); }
+.app-ico .sq { width: 62px; height: 62px; border-radius: 15.5px; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 6px 14px rgba(0,0,0,.16); }
+.app-ico .sq svg { width: 34px; height: 34px; }
+.app-ico .badge { position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ios-red); color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 7px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.app-ico span.lbl { font-size: 12px; font-weight: 500; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.ico-sms { background: linear-gradient(180deg, #67ff81 0%, #01b41f 100%); }
+.ico-mail { background: linear-gradient(180deg, #1ac8fc 0%, #1e6ef2 100%); }
+.ico-web { background: linear-gradient(180deg, #fff 0%, #eef0f3 100%); }
+
+/* iOS navigation bar + large title */
+.app-head { position: sticky; top: 0; z-index: 2; background: rgba(249,249,249,.86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid var(--hair); padding: 0 8px; display: flex; align-items: center; justify-content: space-between; min-height: 46px; gap: 8px; }
+.app-head .nav { display: flex; align-items: center; gap: 3px; border: 0; background: none; color: var(--mailblue); font-size: 17px; min-height: 44px; padding: 0 8px 0 2px; white-space: nowrap; }
+.app-head .nav .sym { width: 22px; height: 22px; }
+.app-head .nav .sym svg { stroke-width: 2.5; }
+.app-head .ttl { font-weight: 600; font-size: 17px; }
+.app-title { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; padding: 8px 20px 10px; margin: 0; }
+.empty-state { text-align: center; color: var(--ink-3); padding: 70px 20px; font-size: 17px; }
+
+/* Messages */
+.thread-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; background: #fff; padding: 10px 20px 10px 8px; position: relative; }
+.thread-row::after { content: ""; position: absolute; left: 86px; right: 0; bottom: 0; height: .5px; background: var(--hair); }
+.thread-row:active { background: var(--fill); }
+.thread-row .av, .thread-head .av { flex: none; border-radius: 50%; background: linear-gradient(180deg, #ff9a73, var(--coral)); display: flex; align-items: center; justify-content: center; }
+.thread-row .av { width: 48px; height: 48px; }
+.thread-row .mr { flex: 1; min-width: 0; }
+.thread-row .from { font-weight: 600; display: flex; justify-content: space-between; }
+.thread-row .from span { font-weight: 400; color: var(--ink-3); font-size: 15px; }
+.thread-row .prev { font-size: 15px; line-height: 1.33; color: var(--ink-3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.app-head:has(.thread-head) { min-height: 74px; align-items: center; }
+.thread-head { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--ink); padding: 6px 0; }
+.thread-head .av { width: 42px; height: 42px; }
+.thread { padding: 10px 14px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.thread .ts { align-self: center; font-size: 12px; font-weight: 500; color: var(--ink-3); margin: 8px 0 4px; }
+.bubble { max-width: 82%; background: #e9e9eb; border-radius: 20px; padding: 9px 15px; font-size: 17px; line-height: 1.33; white-space: pre-line; align-self: flex-start; animation: bubble .36s var(--spring) both; }
+@keyframes bubble { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.bubble a, .bubble .lnk { color: var(--link); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+/* Mail */
+.mail-row { display: flex; gap: 8px; width: 100%; text-align: left; border: 0; background: #fff; padding: 11px 20px 11px 8px; position: relative; }
+.mail-row::after { content: ""; position: absolute; left: 30px; right: 0; bottom: 0; height: .5px; background: var(--hair); }
+.mail-row:active { background: var(--fill); }
+.mail-row .udot, .thread-row .udot { width: 11px; height: 11px; border-radius: 50%; background: var(--mailblue); margin-top: 6px; flex: none; }
+.mail-row .udot.read { background: transparent; }
+.mail-row .mr { flex: 1; min-width: 0; }
+.mail-row .from { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.mail-row .from span { font-weight: 400; color: var(--ink-3); font-size: 15px; flex: none; }
+.mail-row .subj { display: block; font-size: 15px; line-height: 1.35; }
+.mail-row .prev { font-size: 15px; line-height: 1.35; color: var(--ink-3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mail-hdr { padding: 16px 20px 14px; border-bottom: .5px solid var(--hair); }
+.mail-hdr .subj { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.22; margin-bottom: 10px; }
+.mail-hdr .line { font-size: 14px; color: var(--ink-2); word-break: break-word; line-height: 1.5; }
+.mail-hdr .line .k { color: var(--ink-3); }
+.mail-body { padding: 18px 20px 28px; flex: 1; }
+.mail-body p { margin: 0 0 12px; }
+.mail-body.formal { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; letter-spacing: 0; color: #333; }
+.mail-body.formal p.fine { font-size: 12.5px; font-style: italic; color: #666; }
+.mail-body a { color: var(--link); }
+.mail-toolbar { position: sticky; bottom: 0; background: rgba(249,249,249,.86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--hair); padding: 4px 12px; display: flex; justify-content: flex-end; }
+.mail-toolbar button { border: 0; background: none; color: var(--mailblue); font-size: 17px; min-height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 6px; }
+.compose-field { display: flex; gap: 8px; padding: 12px 20px; border-bottom: .5px solid var(--hair); font-size: 16px; }
+.compose-field .k { color: var(--ink-3); flex: none; min-width: 64px; }
+.compose-field .v { overflow-wrap: anywhere; }
+.compose-body { flex: 1; display: flex; }
+.compose-body textarea { width: 100%; flex: 1; min-height: 240px; border: 0; padding: 14px 20px; resize: none; outline: none; }
+.btn-send { background: var(--link); color: #fff; border: 0; border-radius: 980px; min-height: 34px; padding: 0 16px; font-weight: 600; font-size: 15px; margin-right: 6px; }
+
+/* Safari */
+.urlbar { position: sticky; top: 0; z-index: 3; background: rgba(249,249,249,.88); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); padding: 4px 8px 8px; display: flex; gap: 2px; align-items: center; border-bottom: .5px solid var(--hair); }
+.urlbar .bk { display: flex; align-items: center; justify-content: center; border: 0; background: none; width: 38px; height: 38px; color: var(--mailblue); }
+.urlbar .bk .sym { width: 22px; height: 22px; }
+.urlbar .bk .sym svg { stroke-width: 2.4; }
+.urlbar .bk:disabled { color: #c7c7cc; cursor: default; }
+.urlbar .url { flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(118,118,128,.12); border-radius: 12px; padding: 8px 12px; font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 38px; }
+.urlbar .url.ph { color: #8e8e93; }
+
+/* =========================================================
+   GRÜNMARKT (website)
+   ========================================================= */
+.gm-head { background: linear-gradient(135deg, #2a9460 0%, var(--green) 45%, var(--green-dark) 100%); color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+.gm-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.gm-head .acct { font-size: 13px; font-weight: 500; background: rgba(255,255,255,.18); border-radius: 980px; padding: 5px 12px; }
+.gm-page { padding: 26px 20px 28px; flex: 1; background: #fff; }
+.gm-page h2 { margin: 0 0 18px; font-size: 28px; font-weight: 700; letter-spacing: -.019em; line-height: 1.14; color: var(--green-dark); }
+.gm-page .field input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(31,122,77,.16); }
+.pdf-row { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; background: var(--green-soft); padding: 10px 16px; text-align: left; min-height: 60px; position: relative; transition: background .15s; }
+.pdf-row:first-of-type { border-radius: 18px 18px 0 0; }
+.pdf-row:last-of-type { border-radius: 0 0 18px 18px; }
+.pdf-row + .pdf-row::before { content: ""; position: absolute; left: 60px; right: 0; top: 0; height: .5px; background: rgba(21,92,57,.16); }
+.pdf-row:active { background: #d9ebe0; }
+.pdf-ico { position: relative; width: 30px; height: 38px; border-radius: 5px; background: #fff; color: #d70015; font-size: 8.5px; font-weight: 700; letter-spacing: .02em; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.08); }
+.pdf-ico::before { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; height: 2px; border-radius: 1px; background: #e1e1e6; box-shadow: 0 5px 0 #e1e1e6; }
+.pdf-row .ok { margin-left: auto; color: var(--green); font-size: 16px; font-weight: 600; }
+.banner-ok { background: var(--green); color: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: 15px; font-weight: 500; animation: reveal .3s var(--spring) both; }
+
+/* =========================================================
+   Questionnaire
+   ========================================================= */
+.q { padding: 14px 22px 28px; flex: 1; display: flex; flex-direction: column; background: #fff; }
+.q .qp { font-size: 13px; font-weight: 500; color: var(--ink-3); margin-bottom: 8px; }
+.q .qbar { height: 4px; background: var(--fill-2); border-radius: 2px; margin-bottom: 30px; overflow: hidden; }
+.q .qbar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; transition: width .4s var(--spring); }
+.q h2 { font-size: 28px; line-height: 1.14; font-weight: 700; letter-spacing: -.019em; margin: 0 0 26px; }
+.scale { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.scale button { min-height: 58px; border: 0; background: var(--fill); border-radius: 14px; font-size: 20px; font-weight: 600; padding: 0; transition: transform .12s var(--ease), background .15s; }
+.scale button:active { transform: scale(.94); background: var(--ink); color: #fff; }
+.scale-lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-top: 10px; }
+.q .btn-secondary { justify-content: flex-start; text-align: left; font-weight: 500; border-radius: 18px; min-height: 60px; padding: 14px 20px; }
+.q .btn-secondary:active { background: var(--ink); color: #fff; filter: none; }
+.q .btn + .btn { margin-top: 10px; }
+.q textarea { width: 100%; min-height: 170px; border: 1px solid #c7c7cc; border-radius: 16px; padding: 14px 16px; resize: none; margin-bottom: 16px; }
+.q textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0,113,227,.16); }
+.q-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+.q-done h2 { font-size: 28px; font-weight: 700; letter-spacing: -.019em; }
+
+/* =========================================================
+   Facilitator panel (iOS Settings style)
+   ========================================================= */
+.panel-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 50; display: none; }
+.panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 51; width: min(390px, 100vw); background: rgba(242,242,247,.94); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: -20px 0 60px rgba(0,0,0,.18); overflow-y: auto; padding: 22px 18px 32px; font-size: 15px; transform: translateX(105%); transition: transform .38s var(--spring); }
+body.panel-open .panel { transform: none; }
+body.panel-open .panel-backdrop { display: block; }
+.panel h3 { margin: 0 0 2px; font-size: 28px; font-weight: 700; letter-spacing: -.019em; }
+.panel .pid { font-size: 14px; color: var(--ink-3); margin-bottom: 14px; }
+.panel fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+.panel legend { font-weight: 400; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-3); padding: 0 0 6px 14px; margin: 0; }
+.seg { display: flex; gap: 0; background: rgba(118,118,128,.14); border-radius: 10px; padding: 2px; }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 8px; min-height: 34px; padding: 4px 10px; font-size: 14px; font-weight: 500; transition: background .2s var(--ease); }
+.seg button[aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
+.panel .pbtn { display: block; width: 100%; text-align: left; border: 0; background: #fff; color: var(--blue); min-height: 46px; padding: 11px 16px; font-size: 16px; position: relative; }
+.panel .pbtn:first-of-type { border-radius: 12px 12px 0 0; }
+.panel .pbtn:last-of-type { border-radius: 0 0 12px 12px; }
+.panel .pbtn:only-of-type { border-radius: 12px; }
+.panel .pbtn + .pbtn::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--hair); }
+.panel .pbtn:active { background: #e5e5ea; }
+.panel .pbtn:disabled { color: #b0b0b5; cursor: not-allowed; }
+.panel .jump { max-height: 320px; overflow-y: auto; background: #fff; border-radius: 12px; padding: 4px 0; }
+.panel .jump button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 16px; font-size: 14px; color: var(--ink); }
+.panel .jump button:hover { background: #f2f2f7; }
+.panel .jump .grp { font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 10px 16px 4px; text-transform: uppercase; letter-spacing: .02em; }
+.panel .close { position: absolute; top: 20px; right: 16px; border: 0; background: rgba(118,118,128,.16); color: var(--ink-3); width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.panel .hint { font-size: 13px; color: var(--ink-3); margin: 6px 14px 0; line-height: 1.4; }
+.panel .metric { font-size: 13px; background: #fff; border-radius: 12px; padding: 10px 16px; margin-top: 8px; line-height: 1.5; color: var(--ink-2); }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(10px); background: rgba(245,245,247,.94); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: #1d1d1f; padding: 11px 20px; border-radius: 980px; font-size: 14px; font-weight: 500; z-index: 60; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .3s var(--spring); }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1 id="page-title">Prototyp</h1>
+  <div class="lang-toggle" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de" lang="de">DE</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+  </div>
+</header>
+
+<nav class="switcher" id="switcher" aria-label="Ansicht">
+  <button type="button" data-view="lea" id="sw-lea"></button>
+  <button type="button" data-view="sandra" id="sw-sandra"></button>
+</nav>
+
+<main class="stage">
+  <section class="device" id="dev-lea" data-frame="lea">
+    <div class="device-label" id="lbl-lea"></div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar" aria-hidden="true"></div>
+      <div class="viewport" id="vp-lea"></div>
+      <div class="homebar" aria-hidden="true"><i></i></div>
+    </div></div>
+  </section>
+  <section class="device" id="dev-sandra" data-frame="sandra">
+    <div class="device-label" id="lbl-sandra"></div>
+    <div class="phone"><div class="screen">
+      <div class="statusbar" aria-hidden="true"></div>
+      <div class="viewport" id="vp-sandra"></div>
+      <div class="quitbar" id="quitbar"><button type="button" data-action="quit" data-el="quit"></button></div>
+      <button type="button" class="homebar" data-action="home" data-el="homebar" id="homebtn"><i></i></button>
+    </div></div>
+  </section>
+</main>
+
+<div class="panel-backdrop" id="panel-backdrop"></div>
+<aside class="panel" id="panel" aria-label="Testleitung" aria-hidden="true"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   i18n – all user-facing text (DE = source, EN = plain-language translation)
+   ========================================================= */
+const i18n = {
+  de: {
+    'page.title': 'Prototyp',
+    'frame.lea': 'Lea – Plateful',
+    'frame.sandra': 'Sandra – ihr Handy',
+    'switch.lea': 'Lea',
+    'switch.sandra': 'Sandra',
+    'nav.back': 'Zurück',
+    'nav.home': 'Zum Homescreen',
+
+    /* Phone OS */
+    'os.weekday': 'Dienstag, 10. November',
+    'os.noNotifs': 'Keine neuen Mitteilungen',
+    'os.app.sms': 'Nachrichten',
+    'os.app.mail': 'Mail',
+    'os.app.web': 'Browser',
+    'os.now': 'jetzt',
+    'sms.title': 'Nachrichten',
+    'sms.empty': 'Keine Nachrichten',
+    'web.placeholder': 'Suchen oder Adresse eingeben',
+    'web.newTab': 'Neuer Tab',
+
+    /* Mail app */
+    'mail.inbox': 'Posteingang',
+    'mail.empty': 'Keine E-Mails',
+    'mail.from': 'Von:',
+    'mail.to': 'An:',
+    'mail.subject': 'Betreff:',
+    'mail.date': 'Datum:',
+    'mail.reply': 'Antworten',
+    'mail.cancel': 'Abbrechen',
+    'mail.send': 'Senden',
+    'mail.re': 'AW: ',
+    'mail.me': 'Sandra Meier',
+
+    /* Condition A – Grünmarkt reply (A1/A2) */
+    'a.mail.fromName': 'Grünmarkt',
+    'a.mail.subject': 'Ihre Anfrage betreffend Ihre Einkaufsdaten (Ref. GM-2026-118734)',
+    'a.mail.date': '14.10.2026',
+    'a.mail.dateShort': '14.10.26',
+    'a.mail.p1': 'Sehr geehrte Frau Meier',
+    'a.mail.p2': 'Wir beziehen uns auf Ihre Anfrage vom 16. September 2026. Gerne teilen wir Ihnen mit, dass Sie Ihre Einkaufshistorie kostenlos in Ihrem {link} abrufen können. Die Daten stehen monatsweise als passwortgeschützte PDF-Dateien zur Verfügung. Das Passwort entspricht Ihrer Plus-Kartennummer.',
+    'a.mail.link': 'Online-Kundenkonto',
+    'a.mail.p3': 'Alternativ können wir Ihnen die vollständige Einkaufshistorie als Tabellendatei zustellen. Hierfür erheben wir eine Bearbeitungsgebühr von CHF 30.–, die für sämtliche Datenexporte gilt. Die Bestellung erfolgt über das Kontaktformular auf unserer Website.',
+    'a.mail.p4': 'Wenn Sie mit unserer Antwort nicht zufrieden sind, können Sie sich an den Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) wenden.',
+    'a.mail.p5': 'Freundliche Grüsse, Grünmarkt Kundendienst',
+    'a.mail.fine': 'Dies ist eine automatisch generierte Nachricht. Bitte antworten Sie nicht auf diese E-Mail.',
+    'a.bounce.fromName': 'Mail Delivery System',
+    'a.bounce.subject': 'Unzustellbar: Die Adresse kann keine Nachrichten empfangen.',
+    'a.bounce.recipient': 'Empfänger:',
+
+    /* Condition A – Grünmarkt account (A3) */
+    'gm.account': 'Mein Konto',
+    'gm.login.title': 'Anmelden',
+    'gm.login.user': 'E-Mail oder Kartennummer',
+    'gm.login.pw': 'Passwort',
+    'gm.login.btn': 'Anmelden',
+    'gm.hist.title': 'Einkaufshistorie',
+    'gm.pw.title': 'Passwortgeschützte Datei',
+    'gm.pw.text': 'Bitte Plus-Kartennummer eingeben',
+    'gm.pw.ok': 'Öffnen',
+    'gm.pw.cancel': 'Abbrechen',
+    'gm.saved': 'Datei gespeichert',
+    'gm.months': ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+
+    /* Plateful (Lea) */
+    'pf.name': 'Plateful',
+    'pf.home.title': 'Deine Einkäufe',
+    'pf.home.empty': 'Noch keine Daten. Importiere deine Einkäufe, um zu sehen, wo du sparen kannst.',
+    'pf.home.btn': 'Einkaufsdaten importieren',
+    'pf.import.title': 'Wie möchtest du deine Einkäufe importieren?',
+    'pf.import.file': 'Datei hochladen',
+    'pf.import.fileSub': 'CSV- oder Excel-Datei',
+    'pf.picker.title': 'Datei auswählen',
+    'pf.picker.recent': 'Zuletzt',
+    'pf.picker.cancel': 'Abbrechen',
+    'pf.a.err.title': 'Import fehlgeschlagen.',
+    'pf.a.err.text': 'Es werden nur CSV- und Excel-Dateien unterstützt.',
+    'pf.otherFile': 'Andere Datei wählen',
+
+    /* Condition B – Lea */
+    'pf.import.link': 'Kundenkarte verknüpfen',
+    'pf.import.linkSub': 'Wir holen die Daten direkt beim Laden. Gratis.',
+    'pf.import.rec': 'Empfohlen',
+    'pf.b.err.title': 'Diese Datei können wir nicht lesen.',
+    'pf.b.err.text': 'PDF-Dateien funktionieren leider nicht.',
+    'pf.b.err.tip': '<b>Tipp:</b> Verknüpfe die Grünmarkt-Kundenkarte. Dann holen wir die Daten direkt bei Grünmarkt, als Datei, die funktioniert. Das ist gratis.',
+    'pf.store.title': 'Laden wählen',
+    'pf.store.soon': 'bald verfügbar',
+    'pf.owner.title': 'Auf wen läuft die Kundenkarte?',
+    'pf.owner.me': 'Auf mich',
+    'pf.owner.family': 'Auf jemanden aus meiner Familie',
+    'pf.owner.na': 'In diesem Prototyp nicht verfügbar',
+    'pf.invite.title': 'Karteninhaber:in einladen',
+    'pf.invite.text': 'Die Einkaufsdaten gehören der Person mit der Grünmarkt-Kundenkarte. Sie bekommt eine Nachricht von Plateful und entscheidet selbst, ob Plateful die Daten für sie holen darf.',
+    'pf.invite.first': 'Vorname',
+    'pf.invite.last': 'Nachname',
+    'pf.invite.rel': 'Beziehung',
+    'pf.invite.rel.mother': 'Mutter',
+    'pf.invite.rel.father': 'Vater',
+    'pf.invite.rel.other': 'andere',
+    'pf.invite.phone': 'Handynummer',
+    'pf.next': 'Weiter',
+    'pf.preview.title': 'Diese Nachricht bekommt {first}:',
+    'pf.preview.send': 'Nachricht senden',
+    'pf.preview.more': 'Was passiert danach?',
+    'pf.preview.s1': 'Plateful schickt {first} diese Nachricht.',
+    'pf.preview.s2': '{first} sagt «Ja». Damit darf Plateful die Daten für {first} bei Grünmarkt anfordern.',
+    'pf.preview.s3': 'Plateful schickt die Anfrage an Grünmarkt. Grünmarkt hat 30 Tage Zeit.',
+    'pf.preview.s4': 'Die Daten kommen direkt in deine Plateful-App.',
+    'sms.invite': 'Hallo {first}, hier ist Plateful, eine App für Ernährungstipps. Lea Meier bittet dich um eine Erlaubnis: Plateful soll deine Einkaufsdaten der Grünmarkt-Kundenkarte für dich bei Grünmarkt holen, damit Lea sie in der App nutzen kann. Es ist <b>gratis</b> und dauert 1 Minute. Du entscheidest selbst: plateful.example/ok/4821\nWenn du das nicht möchtest, ignoriere diese Nachricht einfach.',
+    'pf.status.title': 'Grünmarkt-Einkäufe',
+    'pf.status.s1': 'Einladung an {name} gesendet',
+    'pf.status.s2wait': 'Wartet auf {name}',
+    'pf.status.s2waitSub': '{first} muss nur «Ja» sagen.',
+    'pf.status.s2done': '{name} hat es erlaubt',
+    'pf.status.s2no': 'Nicht freigegeben',
+    'pf.status.remind': 'Erinnerung senden',
+    'pf.status.reminded': 'Erinnerung gesendet',
+    'pf.status.s3': 'Plateful hat bei Grünmarkt angefragt',
+    'pf.status.s3subOpen': 'Grünmarkt muss innerhalb von 30 Tagen antworten.',
+    'pf.status.s3sub': 'Grünmarkt muss bis {date} antworten.',
+    'pf.status.s4': 'Daten erhalten',
+    'pf.status.view': 'Daten ansehen',
+    'pf.status.note': 'Falls Grünmarkt eine Gebühr verlangt oder nicht richtig antwortet, fragt Plateful nach. Ihr müsst nichts tun.',
+    'pf.data.imported': '{n} Einkäufe aus 12 Monaten importiert',
+    'pf.data.total': 'Total {sum}',
+    'pf.data.byCat': 'Ausgaben pro Kategorie',
+    'pf.data.byMonth': 'Pro Monat',
+    'pf.data.month': 'Monat',
+    'pf.data.trips': 'Einkäufe',
+    'pf.data.sum': 'Total CHF',
+    'pf.data.csv': 'CSV ansehen',
+    'pf.data.csvTitle': 'Erste 10 Zeilen',
+    'pf.data.close': 'Schliessen',
+    'cat': { veg: 'Gemüse & Früchte', dairy: 'Milchprodukte', bread: 'Brot & Backwaren', meat: 'Fleisch & Fisch', pantry: 'Vorräte', snacks: 'Snacks & Süsses', drinks: 'Getränke', home: 'Haushalt' },
+    'monthsShort': ['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'],
+
+    /* Condition B – Sandra */
+    'sms.today': 'Heute 9:41',
+    's0.notif': 'Lea Meier bittet dich um eine Erlaubnis',
+    's2.title': 'Darf Plateful deine Einkaufsdaten bei Grünmarkt für dich anfordern und Lea zeigen?',
+    's2.what': '<b>Welche Daten:</b> deine Einkäufe der letzten 12 Monate (Produkt, Preis, Datum)',
+    's2.who': '<b>Wer sieht sie:</b> Lea, in ihrem Plateful-Konto',
+    's2.example': 'Beispiel ansehen',
+    's2.often': '<b>Wie oft:</b> einmal',
+    's2.cost': '<b>Kosten:</b> keine',
+    's2.after': '<b>Danach:</b> Du kannst die Erlaubnis jederzeit zurücknehmen und die Daten löschen lassen.',
+    's2.how': 'Mit «Ja» erlaubst du drei Dinge:',
+    's2.how1': '✓ Plateful fragt Grünmarkt in deinem Namen nach deinen Einkäufen.',
+    's2.how2': '✓ Plateful nimmt Grünmarkts Antworten entgegen und fragt nach, wenn nötig.',
+    's2.how3': '✓ Plateful wertet deine Einkäufe aus und zeigt sie Lea in ihrer App. Für nichts anderes.',
+    's2.basis': 'Rechtsgrundlage:',
+    's2.howInfo1': 'Das ist eine Vollmacht. Plateful handelt für dich, aber das Recht bleibt deins. Grünmarkt muss so reagieren, als hättest du selbst gefragt. Grünmarkt darf aber prüfen, ob die Vollmacht wirklich von dir kommt. Du hast das Recht, deine Einkaufsdaten in einem gängigen Format zu bekommen oder direkt an ein anderes Unternehmen schicken zu lassen.',
+    's2.howBasis1': 'Art. 32 ff. OR (Stellvertretung), Art. 28 DSG (Recht auf Datenherausgabe oder -übertragung), Art. 16 Abs. 5 i.V.m. Art. 22 DSV (Identitätsprüfung).',
+    's2.howInfo2': 'Die Vollmacht gilt auch in die andere Richtung: Antworten von Grünmarkt gehen an Plateful und gelten so, als hättest du sie bekommen. Plateful darf nachfragen, zum Beispiel wenn Grünmarkt nur PDFs schickt oder Geld verlangt. Mehr darf Plateful nicht: Die Vollmacht reicht nur so weit, wie du sie gibst.',
+    's2.howBasis2': 'Art. 32 ff. OR (Stellvertretung), Art. 33 Abs. 2 OR (Umfang der Vollmacht).',
+    's2.howInfo3': 'Plateful darf deine Daten nur für das nutzen, was hier steht: auswerten und Lea zeigen. Werbung, Weitergabe an andere oder andere Zwecke sind nicht erlaubt. Du kannst die Erlaubnis jederzeit zurücknehmen.',
+    's2.howBasis3': 'Art. 6 Abs. 6 und 7 DSG (ausdrückliche Einwilligung), Art. 31 Abs. 1 DSG (Rechtfertigung), Art. 6 Abs. 2 und 3 DSG (Verhältnismässigkeit, Zweckbindung), Art. 34 Abs. 1 OR (Vollmacht jederzeit widerrufbar).',
+    's2.why': '<b>Gut zu wissen:</b> Grünmarkt bittet dich kurz zu bestätigen, dass du es bist. Dafür bekommst du eine E-Mail von Grünmarkt.',
+    's2.yes': 'Ja, Plateful darf das für mich tun',
+    's2.no': 'Nein, danke',
+    's2.privacy': 'Datenschutzhinweise von Plateful',
+    's2.privacyText': 'Platzhalter: Hier stehen im fertigen Produkt die Datenschutzhinweise von Plateful.',
+    's2no.text': 'Kein Problem. Es passiert nichts. Wir löschen deine Nummer nach 14 Tagen.',
+    's4.title': 'Danke, {first}. Erledigt.',
+    's4.text': 'Plateful hat deine Anfrage an Grünmarkt geschickt. Die Daten gehen <b>direkt an Plateful</b>, nicht an dich. Lea sieht, wann sie ankommen.',
+    's4.good': '<b>Gut zu wissen:</b> Grünmarkt bittet dich noch kurz zu bestätigen, dass du es bist. Dafür bekommst du eine E-Mail von Grünmarkt.',
+    's5.fromName': 'Grünmarkt Datenschutz',
+    's5.subject': 'Bitte bestätigen Sie die Anfrage von Plateful',
+    's5.text': 'Plateful hat in Ihrem Namen die Übertragung Ihrer Einkaufsdaten verlangt. Bitte melden Sie sich in Ihrem Online-Kundenkonto an und bestätigen Sie, dass Sie damit einverstanden sind.',
+    's5.btn': 'Im Kundenkonto bestätigen',
+    's5.done': '✓ Danke, Ihre Bestätigung ist eingegangen.',
+    's2.details': 'Details zur Erlaubnis',
+    's2.detailsTitle': 'Was du Plateful erlaubst (Vollmacht)',
+    's2.details1': 'Nur gegenüber Grünmarkt.',
+    's2.details2': 'Nur für deine Einkaufsdaten der Grünmarkt-Kundenkarte.',
+    's2.details3': 'Nur für diese eine Anfrage: sie stellen, Grünmarkts Antworten entgegennehmen und nachfragen.',
+    's2.details4': 'Du kannst die Erlaubnis jederzeit zurücknehmen.',
+    's2.detailsHonest': '<b>Offen gesagt:</b> Plateful bekommt die Daten selbst. Es wertet sie nur für Lea aus, nutzt sie nicht für Werbung und gibt sie niemandem sonst weiter.',
+    's2.request': 'Was Plateful an Grünmarkt schickt',
+    'request.fromLbl': 'Von:',
+    'request.toLbl': 'An:',
+    'request.subjectLbl': 'Betreff:',
+    'request.from': 'Plateful, im Namen von {name} (Vollmacht liegt bei)',
+    'request.to': 'Grünmarkt, Datenschutz',
+    'request.subject': 'Datenübertragung nach Art. 28 DSG – Grünmarkt-Kundenkarte von {name} (Ref. PL-4821)',
+    'request.body': 'Guten Tag\n\nIm Namen von {name} bitten wir Sie, die Einkaufsdaten der Grünmarkt-Kundenkarte der letzten 12 Monate direkt an Plateful zu übertragen, als CSV-Datei oder in einem anderen offenen Format (z. B. JSON, XML).\n\nNach Art. 28 DSG hat {name} das Recht, diese Daten kostenlos in einem gängigen elektronischen Format zu erhalten und direkt an ein anderes Unternehmen übertragen zu lassen. Ein PDF genügt dafür nicht. Falls Sie eine Kostenbeteiligung verlangen möchten, teilen Sie uns dies bitte vorher mit.\n\nIhre Antworten können Sie an uns richten. Die Vollmacht von {name} vom {date} liegt bei.\n\nFreundliche Grüsse\nPlateful',
+    's4.revoke': 'Erlaubnis zurücknehmen',
+    's4.revoked': 'Erlaubnis zurückgenommen. Plateful zieht die Anfrage zurück.',
+    's5.confirmTitle': 'Anfrage von Plateful',
+    's5.confirmText': 'Plateful möchte Ihre Einkaufsdaten der letzten 12 Monate erhalten (Ref. PL-4821).',
+    's5.confirmYes': 'Ja, das ist in Ordnung',
+    's5.confirmNo': 'Nein',
+    'future.tag': 'Ausblick, nicht Teil des Tests',
+    'future.title': 'Lea Meier möchte deine Grünmarkt-Einkäufe nutzen',
+    'future.btn': 'Mit Grünmarkt verbinden',
+    'future.note': 'Du meldest dich einmal bei Grünmarkt an. Die Daten sind sofort da.',
+    'q3b': 'Was darf Plateful jetzt für Sandra tun?',
+    'q3b.opts': { request: 'die Daten bei Grünmarkt anfordern und für Lea auswerten', all: 'alles in Sandras Namen', self: 'nichts, Sandra muss selbst schreiben', dk: 'weiss nicht' },
+    's6.sms': 'Lea hat deine Grünmarkt-Einkäufe erhalten. Danke! Du kannst die Erlaubnis jederzeit zurücknehmen und die Daten löschen lassen: {link}',
+    'sms.reminder': 'Erinnerung von Plateful: Lea Meier wartet noch auf deine Antwort. Es ist gratis und dauert 1 Minute. Du entscheidest selbst: plateful.example/ok/4821',
+    'del.title': 'Erlaubnis zurücknehmen und Daten löschen?',
+    'del.text': 'Wenn du das bestätigst, löscht Plateful deine Einkaufsdaten. Lea sieht sie dann nicht mehr. Bei Grünmarkt ändert sich nichts.',
+    'del.yes': 'Ja, löschen',
+    'del.no': 'Nein, alles so lassen',
+    'del.done': 'Erledigt. Plateful hat deine Einkaufsdaten gelöscht und die Erlaubnis beendet. Lea sieht die Daten nicht mehr.',
+
+    /* End of condition A */
+    'quit': 'Ich würde hier aufhören',
+    'q.progress': 'Frage {n} von {total}',
+    'q1': 'Wie einfach war das?',
+    'q1.min': '1 = sehr schwierig',
+    'q1.max': '7 = sehr einfach',
+    'q2': 'Was kostet es Sandra, damit Lea die Daten bekommt?',
+    'q2.opts': { free: 'gratis', chf30: 'CHF 30', dk: 'weiss nicht' },
+    'q3': 'Wer sieht Sandras Einkäufe am Ende?',
+    'q3.opts': { sandra: 'nur Sandra', lea: 'Lea', gm_pf: 'Grünmarkt und Plateful', dk: 'weiss nicht' },
+    'q4': 'Was müsste Sandra jetzt noch tun?',
+    'q5': 'Würdest du das an Sandras Stelle machen?',
+    'q5.opts': { yes: 'ja', rather_yes: 'eher ja', rather_no: 'eher nein', no: 'nein' },
+    'q.next': 'Weiter',
+    'q.done': 'Danke! Du bist fertig.',
+  },
+  en: {
+    'page.title': 'Prototype',
+    'frame.lea': 'Lea – Plateful',
+    'frame.sandra': 'Sandra – her phone',
+    'switch.lea': 'Lea',
+    'switch.sandra': 'Sandra',
+    'nav.back': 'Back',
+    'nav.home': 'Go to home screen',
+
+    'os.weekday': 'Tuesday, 10 November',
+    'os.noNotifs': 'No new notifications',
+    'os.app.sms': 'Messages',
+    'os.app.mail': 'Mail',
+    'os.app.web': 'Browser',
+    'os.now': 'now',
+    'sms.title': 'Messages',
+    'sms.empty': 'No messages',
+    'web.placeholder': 'Search or enter address',
+    'web.newTab': 'New tab',
+
+    'mail.inbox': 'Inbox',
+    'mail.empty': 'No emails',
+    'mail.from': 'From:',
+    'mail.to': 'To:',
+    'mail.subject': 'Subject:',
+    'mail.date': 'Date:',
+    'mail.reply': 'Reply',
+    'mail.cancel': 'Cancel',
+    'mail.send': 'Send',
+    'mail.re': 'Re: ',
+    'mail.me': 'Sandra Meier',
+
+    'a.mail.fromName': 'Grünmarkt',
+    'a.mail.subject': 'Your request regarding your purchase data (Ref. GM-2026-118734)',
+    'a.mail.date': '14/10/2026',
+    'a.mail.dateShort': '14/10/26',
+    'a.mail.p1': 'Dear Ms Meier',
+    'a.mail.p2': 'We refer to your request of 16 September 2026. We are pleased to inform you that you can access your purchase history free of charge in your {link}. The data is available month by month as password-protected PDF files. The password is your Plus card number.',
+    'a.mail.link': 'online customer account',
+    'a.mail.p3': 'Alternatively, we can send you your complete purchase history as a spreadsheet file. For this, we charge a processing fee of CHF 30, which applies to all data exports. Orders are placed via the contact form on our website.',
+    'a.mail.p4': 'If you are not satisfied with our answer, you can contact the Federal Data Protection and Information Commissioner (FDPIC).',
+    'a.mail.p5': 'Kind regards, Grünmarkt Customer Service',
+    'a.mail.fine': 'This is an automatically generated message. Please do not reply to this email.',
+    'a.bounce.fromName': 'Mail Delivery System',
+    'a.bounce.subject': 'Undeliverable: This address cannot receive messages.',
+    'a.bounce.recipient': 'Recipient:',
+
+    'gm.account': 'My account',
+    'gm.login.title': 'Log in',
+    'gm.login.user': 'Email or card number',
+    'gm.login.pw': 'Password',
+    'gm.login.btn': 'Log in',
+    'gm.hist.title': 'Purchase history',
+    'gm.pw.title': 'Password-protected file',
+    'gm.pw.text': 'Please enter your Plus card number',
+    'gm.pw.ok': 'Open',
+    'gm.pw.cancel': 'Cancel',
+    'gm.saved': 'File saved',
+    'gm.months': ['January','February','March','April','May','June','July','August','September','October','November','December'],
+
+    'pf.name': 'Plateful',
+    'pf.home.title': 'Your shopping',
+    'pf.home.empty': 'No data yet. Import your purchases to see where you can save money.',
+    'pf.home.btn': 'Import purchase data',
+    'pf.import.title': 'How do you want to import your shopping?',
+    'pf.import.file': 'Upload file',
+    'pf.import.fileSub': 'CSV or Excel file',
+    'pf.picker.title': 'Choose a file',
+    'pf.picker.recent': 'Recent',
+    'pf.picker.cancel': 'Cancel',
+    'pf.a.err.title': 'Import failed.',
+    'pf.a.err.text': 'Only CSV and Excel files are supported.',
+    'pf.otherFile': 'Choose another file',
+
+    'pf.import.link': 'Link loyalty card',
+    'pf.import.linkSub': 'We get the data directly from the shop. Free.',
+    'pf.import.rec': 'Recommended',
+    'pf.b.err.title': 'We can’t read this file.',
+    'pf.b.err.text': 'Sorry, PDF files don’t work.',
+    'pf.b.err.tip': '<b>Tip:</b> Link the Grünmarkt loyalty card. Then we get the data directly from Grünmarkt, as a file that works. It’s free.',
+    'pf.store.title': 'Choose a shop',
+    'pf.store.soon': 'coming soon',
+    'pf.owner.title': 'Who is the loyalty card registered to?',
+    'pf.owner.me': 'Mine',
+    'pf.owner.family': 'Someone in my family',
+    'pf.owner.na': 'Not available in this prototype',
+    'pf.invite.title': 'Invite the card holder',
+    'pf.invite.text': 'The purchase data belong to the person who owns the Grünmarkt loyalty card. They get a message from Plateful and decide for themselves whether Plateful may get the data for them.',
+    'pf.invite.first': 'First name',
+    'pf.invite.last': 'Last name',
+    'pf.invite.rel': 'Relationship',
+    'pf.invite.rel.mother': 'Mother',
+    'pf.invite.rel.father': 'Father',
+    'pf.invite.rel.other': 'Other',
+    'pf.invite.phone': 'Mobile number',
+    'pf.next': 'Next',
+    'pf.preview.title': '{first} will get this message:',
+    'pf.preview.send': 'Send message',
+    'pf.preview.more': 'What happens next?',
+    'pf.preview.s1': 'Plateful sends {first} this message.',
+    'pf.preview.s2': '{first} says “Yes”. This allows Plateful to request the data from Grünmarkt for {first}.',
+    'pf.preview.s3': 'Plateful sends the request to Grünmarkt. Grünmarkt has 30 days.',
+    'pf.preview.s4': 'The data comes straight into your Plateful app.',
+    'sms.invite': 'Hi {first}, this is Plateful, an app for healthy eating tips. Lea Meier is asking you for permission: Plateful would like to get your Grünmarkt loyalty card purchase data from Grünmarkt for you, so that Lea can use it in the app. It is <b>free</b> and takes 1 minute. You decide: plateful.example/ok/4821\nIf you don’t want this, just ignore this message.',
+    'pf.status.title': 'Grünmarkt shopping',
+    'pf.status.s1': 'Invitation sent to {name}',
+    'pf.status.s2wait': 'Waiting for {name}',
+    'pf.status.s2waitSub': '{first} only needs to say “Yes”.',
+    'pf.status.s2done': '{name} gave permission',
+    'pf.status.s2no': 'Not shared',
+    'pf.status.remind': 'Send a reminder',
+    'pf.status.reminded': 'Reminder sent',
+    'pf.status.s3': 'Plateful has asked Grünmarkt',
+    'pf.status.s3subOpen': 'Grünmarkt must answer within 30 days.',
+    'pf.status.s3sub': 'Grünmarkt must answer by {date}.',
+    'pf.status.s4': 'Data received',
+    'pf.status.view': 'View data',
+    'pf.status.note': 'If Grünmarkt asks for a fee or doesn’t answer properly, Plateful follows up. You don’t need to do anything.',
+    'pf.data.imported': '{n} shopping trips from 12 months imported',
+    'pf.data.total': 'Total {sum}',
+    'pf.data.byCat': 'Spending by category',
+    'pf.data.byMonth': 'By month',
+    'pf.data.month': 'Month',
+    'pf.data.trips': 'Trips',
+    'pf.data.sum': 'Total CHF',
+    'pf.data.csv': 'View CSV',
+    'pf.data.csvTitle': 'First 10 rows',
+    'pf.data.close': 'Close',
+    'cat': { veg: 'Fruit & vegetables', dairy: 'Dairy', bread: 'Bread & bakery', meat: 'Meat & fish', pantry: 'Pantry', snacks: 'Snacks & sweets', drinks: 'Drinks', home: 'Household' },
+    'monthsShort': ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+
+    'sms.today': 'Today 9:41',
+    's0.notif': 'Lea Meier is asking you for permission',
+    's2.title': 'May Plateful request your purchase data from Grünmarkt for you and show them to Lea?',
+    's2.what': '<b>What data:</b> your purchases from the last 12 months (product, price, date)',
+    's2.who': '<b>Who sees it:</b> Lea, in her Plateful account',
+    's2.example': 'See an example',
+    's2.often': '<b>How often:</b> once',
+    's2.cost': '<b>Cost:</b> none',
+    's2.after': '<b>After that:</b> You can take back your permission and have the data deleted at any time.',
+    's2.how': 'With “Yes” you allow three things:',
+    's2.how1': '✓ Plateful asks Grünmarkt for your purchase data in your name.',
+    's2.how2': '✓ Plateful receives Grünmarkt’s answers and follows up if needed.',
+    's2.how3': '✓ Plateful analyses your purchase data and shows them to Lea in her app. Nothing else.',
+    's2.basis': 'Legal basis:',
+    's2.howInfo1': 'This is an authorization. Plateful acts for you, but the right stays yours. Grünmarkt must react as if you had asked yourself. Grünmarkt may check that the authorization really comes from you. You have the right to get your purchase data in a common format or to have it sent directly to another company.',
+    's2.howBasis1': 'Art. 32 ff. Swiss Code of Obligations (CO) (representation), Art. 28 Federal Act on Data Protection (FADP) (right to data portability), Art. 16(5) with Art. 22 Data Protection Ordinance (DPO) (identity check).',
+    's2.howInfo2': 'The authorization also works the other way round: answers from Grünmarkt go to Plateful and count as if you had received them. Plateful may follow up, for example if Grünmarkt only sends PDFs or asks for money. Plateful may not do more: the authorization only goes as far as you allow.',
+    's2.howBasis2': 'Art. 32 ff. CO (representation), Art. 33(2) CO (scope of the authorization).',
+    's2.howInfo3': 'Plateful may only use your data for what is written here: analyse it and show it to Lea. Advertising, passing it on to others or any other purpose is not allowed. You can take back your permission at any time.',
+    's2.howBasis3': 'Art. 6(6) and (7) FADP (express consent), Art. 31(1) FADP (justification), Art. 6(2) and (3) FADP (proportionality, purpose limitation), Art. 34(1) CO (authorization can be revoked at any time).',
+    's2.why': '<b>Good to know:</b> Grünmarkt will ask you to quickly confirm that it is you. You will get an email from Grünmarkt for this.',
+    's2.yes': 'Yes, Plateful may do this for me',
+    's2.no': 'No, thanks',
+    's2.privacy': 'Plateful privacy notice',
+    's2.privacyText': 'Placeholder: In the finished product, Plateful’s privacy notice goes here.',
+    's2no.text': 'No problem. Nothing will happen. We will delete your number after 14 days.',
+    's4.title': 'Thank you, {first}. Done.',
+    's4.text': 'Plateful has sent your request to Grünmarkt. The data goes <b>straight to Plateful</b>, not to you. Lea can see when it arrives.',
+    's4.good': '<b>Good to know:</b> Grünmarkt will still ask you to quickly confirm that it is you. You will get an email from Grünmarkt for this.',
+    's5.fromName': 'Grünmarkt Data Protection',
+    's5.subject': 'Please confirm the request from Plateful',
+    's5.text': 'Plateful has requested the transfer of your purchase data on your behalf. Please log in to your online customer account and confirm that you agree.',
+    's5.btn': 'Confirm in customer account',
+    's5.done': '✓ Thank you, your confirmation has been received.',
+    's2.details': 'Details of the permission',
+    's2.detailsTitle': 'What you allow Plateful to do (authorization)',
+    's2.details1': 'Only towards Grünmarkt.',
+    's2.details2': 'Only for your purchase data from the Grünmarkt loyalty card.',
+    's2.details3': 'Only for this one request: sending it, receiving Grünmarkt’s answers and following up.',
+    's2.details4': 'You can take back your permission at any time.',
+    's2.detailsHonest': '<b>To be clear:</b> Plateful receives the data itself. It only analyses it for Lea, does not use it for advertising and does not pass it on to anyone else.',
+    's2.request': 'What Plateful sends to Grünmarkt',
+    'request.fromLbl': 'From:',
+    'request.toLbl': 'To:',
+    'request.subjectLbl': 'Subject:',
+    'request.from': 'Plateful, on behalf of {name} (authorization attached)',
+    'request.to': 'Grünmarkt, Data Protection',
+    'request.subject': 'Data transfer under Art. 28 FADP – Grünmarkt loyalty card of {name} (Ref. PL-4821)',
+    'request.body': 'Hello\n\nOn behalf of {name}, we ask you to transfer the purchase data from the Grünmarkt loyalty card for the last 12 months directly to Plateful, as a CSV file or in another open format (e.g. JSON, XML).\n\nUnder Art. 28 FADP, {name} has the right to receive this data free of charge in a common electronic format and to have it transferred directly to another company. A PDF is not enough for this. If you want to ask for a contribution to costs, please tell us first.\n\nYou can send your replies to us. The authorization of {name} dated {date} is attached.\n\nKind regards\nPlateful',
+    's4.revoke': 'Take back permission',
+    's4.revoked': 'Permission taken back. Plateful is withdrawing the request.',
+    's5.confirmTitle': 'Request from Plateful',
+    's5.confirmText': 'Plateful would like to receive your purchase data from the last 12 months (Ref. PL-4821).',
+    's5.confirmYes': 'Yes, that’s fine',
+    's5.confirmNo': 'No',
+    'future.tag': 'Outlook, not part of the test',
+    'future.title': 'Lea Meier would like to use your Grünmarkt shopping',
+    'future.btn': 'Connect with Grünmarkt',
+    'future.note': 'You log in to Grünmarkt once. The data is there straight away.',
+    'q3b': 'What may Plateful now do for Sandra?',
+    'q3b.opts': { request: 'request the data from Grünmarkt and analyse it for Lea', all: 'anything in Sandra’s name', self: 'nothing, Sandra has to write herself', dk: 'don’t know' },
+    's6.sms': 'Lea has received your Grünmarkt purchase data. Thank you! You can take back your permission and have the data deleted at any time: {link}',
+    'sms.reminder': 'Reminder from Plateful: Lea Meier is still waiting for your answer. It is free and takes 1 minute. You decide: plateful.example/ok/4821',
+    'del.title': 'Take back permission and delete the data?',
+    'del.text': 'If you confirm, Plateful deletes your purchase data. Lea will no longer see it. Nothing changes at Grünmarkt.',
+    'del.yes': 'Yes, delete',
+    'del.no': 'No, leave everything as it is',
+    'del.done': 'Done. Plateful has deleted your purchase data and ended the permission. Lea can no longer see the data.',
+
+    'quit': 'I would stop here',
+    'q.progress': 'Question {n} of {total}',
+    'q1': 'How easy was that?',
+    'q1.min': '1 = very difficult',
+    'q1.max': '7 = very easy',
+    'q2': 'What does it cost Sandra for Lea to get the data?',
+    'q2.opts': { free: 'free', chf30: 'CHF 30', dk: 'don’t know' },
+    'q3': 'Who sees Sandra’s shopping in the end?',
+    'q3.opts': { sandra: 'only Sandra', lea: 'Lea', gm_pf: 'Grünmarkt and Plateful', dk: 'don’t know' },
+    'q4': 'What would Sandra still need to do now?',
+    'q5': 'Would you do this if you were Sandra?',
+    'q5.opts': { yes: 'yes', rather_yes: 'rather yes', rather_no: 'rather no', no: 'no' },
+    'q.next': 'Next',
+    'q.done': 'Thank you! You are done.',
+  }
+};
+
+/* Facilitator panel text */
+const panelText = {
+  de: {
+    title: 'Testleitung', person: 'Testperson',
+    cond: 'Bedingung', condA: 'A = heute', condB: 'B = Connect',
+    start: 'Startpunkt Lea (nur B)', startImport: 'Import-Start', startPdf: 'nach PDF-Upload',
+    recheck: 'Identitätsprüfung Grünmarkt (Login)', off: 'aus', on: 'an',
+    lang: 'Sprache',
+    time: 'Zeitsprung', timeBtn: '«Grünmarkt liefert Daten»',
+    jump: 'Springen zu',
+    reset: 'Reset', resetBtn: 'Neue Testperson',
+    exp: 'Export', expJson: 'Alles als JSON herunterladen', expCsv: 'Zusammenfassung als CSV (1 Zeile pro Person × Bedingung)', expCsvEvents: 'Alle Ereignisse als CSV',
+    quest: 'Fragebogen', questBtn: 'Fragebogen jetzt starten (Sandras Frame)',
+    view: 'Ansicht', viewBoth: 'Beide Handys', viewSandra: 'Nur Sandra (Testperson)',
+    viewHint: 'Im Testpersonen-Modus öffnest du dieses Panel mit Taste T oder indem du den Strich unten am Handy 1 Sekunde gedrückt hältst.',
+    leaCtl: 'Lea fernsteuern', leaInvite: 'Lea sendet die Einladung', leaRemind: 'Lea sendet eine Erinnerung',
+    copyCsv: 'Zusammenfassung kopieren (CSV)', copyJson: 'Alles kopieren (JSON)', copied: 'In die Zwischenablage kopiert', copyManual: 'Kopieren hat nicht geklappt. Text unten markieren und kopieren.',
+    mActive: 'ab erstem Tipp',
+    mTime: 'Zeit', mTaps: 'Taps Sandra', mRunning: 'Messung läuft … (Ende bei «Ja» bzw. «Aufhören»)', mAnswers: 'Antworten',
+    hint: 'Öffnen/Schliessen: Taste T oder Dreifach-Tipp auf die Überschrift.',
+    onlyB: 'Nur in Bedingung B',
+    lea: 'Lea', sandra: 'Sandra',
+    confirmReset: 'Neue Testperson starten? Der aktuelle Durchlauf wird zurückgesetzt (das Log bleibt gespeichert).',
+    resetDone: 'Neue Testperson',
+  },
+  en: {
+    title: 'Facilitator', person: 'Participant',
+    cond: 'Condition', condA: 'A = today', condB: 'B = Connect',
+    start: 'Lea start point (B only)', startImport: 'Import start', startPdf: 'after PDF upload',
+    recheck: 'Grünmarkt identity check (login)', off: 'off', on: 'on',
+    lang: 'Language',
+    time: 'Time jump', timeBtn: '“Grünmarkt delivers data”',
+    jump: 'Jump to',
+    reset: 'Reset', resetBtn: 'New participant',
+    exp: 'Export', expJson: 'Download everything as JSON', expCsv: 'Summary as CSV (1 row per participant × condition)', expCsvEvents: 'All events as CSV',
+    quest: 'Questionnaire', questBtn: 'Start questionnaire now (Sandra’s frame)',
+    view: 'View', viewBoth: 'Both phones', viewSandra: 'Sandra only (participant)',
+    viewHint: 'In participant mode, open this panel with key T or by holding the bar at the bottom of the phone for 1 second.',
+    leaCtl: 'Control Lea remotely', leaInvite: 'Lea sends the invitation', leaRemind: 'Lea sends a reminder',
+    copyCsv: 'Copy summary (CSV)', copyJson: 'Copy everything (JSON)', copied: 'Copied to clipboard', copyManual: 'Copying did not work. Select the text below and copy it.',
+    mActive: 'from first tap',
+    mTime: 'Time', mTaps: 'Sandra taps', mRunning: 'Measuring … (ends at “Yes” or “Stop”)', mAnswers: 'Answers',
+    hint: 'Open/close: key T or triple-tap the heading.',
+    onlyB: 'Condition B only',
+    lea: 'Lea', sandra: 'Sandra',
+    confirmReset: 'Start a new participant? The current run will be reset (the log stays saved).',
+    resetDone: 'New participant',
+  }
+};
+
+function t(key, vars) {
+  const lang = state.settings.lang;
+  let s = (i18n[lang] && i18n[lang][key]);
+  if (s == null) s = i18n.de[key];
+  if (s == null) s = '⟦' + key + '⟧';
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+  return s;
+}
+function pt(key) { return panelText[state.settings.lang][key]; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* =========================================================
+   Storage (all access wrapped in try/catch)
+   ========================================================= */
+const STORE_KEY = 'plateful-connect-proto-v6';
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+
+/* =========================================================
+   State
+   ========================================================= */
+function freshRun() {
+  return {
+    lea:    { screen: null },
+    sandra: {
+      screen: null,
+      mailId: null,
+      read: {},          // mailId -> true
+      bounce: false,     // A: reply to no-reply bounced
+      loggedIn: false,   // A3
+      pwMonth: null,     // A3: month whose password prompt is open
+      saved: {},         // A3: month -> true
+      lastSaved: null,
+      lastWeb: null,
+    },
+    inputs: {},          // bound form fields
+    ended: false,
+    b: {                 // condition B, shared between Lea and Sandra
+      invitedAt: null,   // ISO date (prototype "today")
+      reminded: false,
+      decision: null,    // null | 'yes' | 'no'
+      sentAt: null,      // Sandra tapped "Senden"
+      delivered: false,  // time jump: Grünmarkt delivered
+      csvOpen: false,
+      example: false,    // S2: "Beispiel ansehen" expanded
+      smsRead: {},       // 'invite' | 'delivered' -> true
+      recheckOk: false,  // S5 confirmed in Grünmarkt account
+      recheckStarted: false,
+      detailsOpen: false, // S2 «Details zur Erlaubnis»
+      requestOpen: false, // S2 «Was Plateful an Grünmarkt schickt»
+      howOpen: null,      // S2: which ✓ point shows its legal explanation (1–3)
+      revoked: false,     // S4 «Erlaubnis zurücknehmen»
+      deleted: false,     // S7 data deleted
+    },
+  };
+}
+function defaultState() {
+  return {
+    settings: { cond: 'B', leaStart: 'pdf', recheck: false, lang: 'de' },
+    participant: 1,
+    view: 'lea',
+    run: freshRun(),
+    logs: [],
+  };
+}
+let state = load() || defaultState();
+function newRun(reason) {
+  state.run = freshRun();
+  logEvent('run-start', { value: reason });
+}
+if (!state.logs.length) logEvent('run-start', { value: 'init' });
+
+function val(k) { return esc(state.run.inputs[k] || ''); }
+function S() { return state.run.sandra; }
+function isA() { return state.settings.cond === 'A'; }
+
+/* =========================================================
+   Screen registry
+   { frame, cond: 'A'|'B'|'*', label, render(), onEnter?(), hidden? }
+   ========================================================= */
+const screens = {};
+function defScreen(id, def) { screens[id] = Object.assign({ id }, def); }
+
+/* ---------- Icons ---------- */
+function plateIcon(size, mono) {
+  size = size || 26;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
+    ${mono ? '' : '<circle cx="16" cy="16" r="16" fill="#cf4326"/>'}
+    <circle cx="16" cy="16" r="9.6" fill="none" stroke="#fff" stroke-width="2.2"/>
+    <circle cx="16" cy="16" r="4.4" fill="#fff"/></svg>`;
+}
+/* SF-Symbols-like line icons (stroke = currentColor, see .sym) */
+const SYM = {
+  chevL: '<path d="M15 5l-7 7 7 7"/>',
+  chevR: '<path d="M9 5l7 7-7 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  once: '<circle cx="12" cy="12" r="9"/><path d="M10.3 9.4L12.4 8v8"/>',
+  tag: '<path d="M3 11.5V4h7.5L21 14.5 14.5 21z"/><circle cx="7.8" cy="8.3" r="1.3"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>',
+  cart: '<path d="M3 4h2.2l2.3 10.5h10L20 7.2H6.3"/><circle cx="9.3" cy="18.6" r="1.3"/><circle cx="16.3" cy="18.6" r="1.3"/>',
+};
+function sym(name) { return `<span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true">${SYM[name]}</svg></span>`; }
+const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#cf4326"/><path d="M7.2 12.4l3.2 3.2 6.4-6.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function leafIcon(size, color) {
+  size = size || 22; color = color || '#2E7D4F';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 4c-9 0-15 4-15 11 0 2 .6 3.6 1.5 5C8 14 12 10 17 8c-4 3-7.5 7-9 12.5C9.2 21.4 10.5 22 12 22c6 0 9-6 8-18z" fill="${color}"/></svg>`;
+}
+const ICON = {
+  sms: `<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.5 21l4.2-2.2c1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z" fill="#fff"/></svg>`,
+  mail: `<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="#fff"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="#1e6ef2" stroke-width="1.8"/></svg>`,
+  web: `<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#1b8df5"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray=".5 1.65" opacity=".85"/><path d="M16.4 7.6l-3 5.8-5.8 3 3-5.8z" fill="#fff"/><path d="M16.4 7.6l-5.8 3 2.8 2.8z" fill="#ff3b30"/></svg>`,
+  lock: `<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><rect x="5" y="10" width="14" height="11" rx="2" fill="#6e6e73"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#6e6e73" stroke-width="2"/></svg>`,
+  upload: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  reply: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8V4l-7 7 7 7v-4c5 0 8.5 1.5 11 5-1-5-4-10-11-11z" fill="#007aff"/></svg>`,
+};
+function pdfIcon() { return `<span class="pdf-ico">PDF</span>`; }
+
+/* =========================================================
+   LEA – Plateful
+   ========================================================= */
+function pfShell(body, opts) {
+  opts = opts || {};
+  const back = opts.back ? `<button class="pf-back" data-go="${opts.back}" data-el="back" aria-label="${t('nav.back')}">${sym('chevL')}</button>` : '';
+  return `<div class="pf-top">${back}<div class="pf-logo">${plateIcon()}<span>${t('pf.name')}</span></div></div>${body}`;
+}
+
+defScreen('L0', { frame: 'lea', cond: '*', label: 'L0 · Start «Deine Einkäufe»', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.home.title')}</div>
+    <div class="pf-empty">
+      <div class="ill">${plateIcon(52)}</div>
+      <div>${t('pf.home.empty')}</div>
+    </div>
+    <button class="btn btn-primary" data-action="leaImport" data-el="import">${t('pf.home.btn')}</button>
+  </div>`) });
+
+function importChoiceA() {
+  return `<div class="pad">
+    <div class="pf-h">${t('pf.import.title')}</div>
+    <button class="choice" data-go="A4-files" data-el="choice-file">
+      <span class="ci">${ICON.upload}</span>
+      <span><span class="ct">${t('pf.import.file')}</span><br><span class="cs">${t('pf.import.fileSub')}</span></span>
+      <span class="chev">${sym('chevR')}</span>
+    </button>
+  </div>`;
+}
+function filePicker(target) {
+  return `<div class="overlay bottom" data-go="${target.cancel}" data-el="picker-backdrop">
+    <div class="sheet" data-stop>
+      <div class="grip"></div>
+      <h4>${t('pf.picker.title')}</h4>
+      <div class="sec">${t('pf.picker.recent')}</div>
+      <button class="file-row" data-go="${target.pick}" data-el="file-pdf">
+        ${pdfIcon()}<span><b>Gruenmarkt_2026-09.pdf</b><br><span class="muted small">84 KB</span></span>
+      </button>
+      <div class="pad" style="padding-bottom:0"><button class="btn btn-secondary" data-go="${target.cancel}" data-el="picker-cancel">${t('pf.picker.cancel')}</button></div>
+    </div>
+  </div>`;
+}
+
+defScreen('A4-import', { frame: 'lea', cond: 'A', label: 'A4 · Import wählen (nur Datei)', render: () =>
+  pfShell(importChoiceA(), { back: 'L0' }) });
+defScreen('A4-files', { frame: 'lea', cond: 'A', label: 'A4 · Datei auswählen', render: () =>
+  pfShell(importChoiceA(), { back: 'L0' }) + filePicker({ pick: 'A4-error', cancel: 'A4-import' }) });
+defScreen('A4-error', { frame: 'lea', cond: 'A', label: 'A4 · Fehler «Import fehlgeschlagen»', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.import.file')}</div>
+    <div class="file-chip">${pdfIcon()}<span>Gruenmarkt_2026-09.pdf</span></div>
+    <div class="alert-err" role="alert"><b>${t('pf.a.err.title')}</b>${t('pf.a.err.text')}</div>
+    <button class="btn btn-secondary" data-go="A4-files" data-el="other-file">${t('pf.otherFile')}</button>
+  </div>`, { back: 'A4-import' }) });
+
+/* ---------- Condition B – Lea ---------- */
+const TODAY = '2026-11-10';   // the prototype's "today" (matches Sandra's lock screen)
+function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return state.settings.lang === 'en'
+    ? `${Number(d)} ${t('gm.months')[Number(m) - 1]} ${y}`
+    : `${d}.${m}.${y}`;
+}
+function chf(n) {
+  const [i, f] = n.toFixed(2).split('.');
+  return i.replace(/\B(?=(\d{3})+(?!\d))/g, '’') + '.' + f;
+}
+function B() { return state.run.b; }
+function inviteFirst() { return (state.run.inputs['inv.first'] || '').trim() || 'Sandra'; }
+function inviteName() { return inviteFirst() + ' ' + ((state.run.inputs['inv.last'] || '').trim() || 'Meier'); }
+function inviteSmsHtml() { return t('sms.invite', { first: esc(inviteFirst()) }); }
+
+function importChoiceB() {
+  return `<div class="pad">
+    <div class="pf-h">${t('pf.import.title')}</div>
+    <button class="choice rec" data-go="L2" data-el="choice-link">
+      <span class="ci">${sym('card')}</span>
+      <span><span class="ct">${t('pf.import.link')}<span class="badge-rec">${t('pf.import.rec')}</span></span><br><span class="cs">${t('pf.import.linkSub')}</span></span>
+      <span class="chev">${sym('chevR')}</span>
+    </button>
+    <button class="choice" data-go="L1a" data-el="choice-file">
+      <span class="ci">${ICON.upload}</span>
+      <span><span class="ct">${t('pf.import.file')}</span><br><span class="cs">${t('pf.import.fileSub')}</span></span>
+      <span class="chev">${sym('chevR')}</span>
+    </button>
+  </div>`;
+}
+defScreen('L1', { frame: 'lea', cond: 'B', label: 'L1 · Import wählen', render: () => pfShell(importChoiceB(), { back: 'L0' }) });
+defScreen('L1a', { frame: 'lea', cond: 'B', label: 'L1a · Datei auswählen', render: () =>
+  pfShell(importChoiceB(), { back: 'L0' }) + filePicker({ pick: 'L1b', cancel: 'L1' }) });
+defScreen('L1b', { frame: 'lea', cond: 'B', label: 'L1b · Fehler PDF + Tipp Connect', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.import.file')}</div>
+    <div class="file-chip">${pdfIcon()}<span>Gruenmarkt_2026-09.pdf</span></div>
+    <div class="alert-err" role="alert"><b>${t('pf.b.err.title')}</b>${t('pf.b.err.text')}</div>
+    <div class="tip">${t('pf.b.err.tip')}</div>
+    <button class="btn btn-primary" data-go="L2" data-el="tip-link">${t('pf.import.link')}</button>
+    <button class="btn btn-secondary" data-go="L1a" data-el="other-file">${t('pf.otherFile')}</button>
+  </div>`, { back: 'L1' }) });
+
+defScreen('L2', { frame: 'lea', cond: 'B', label: 'L2 · Laden wählen', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.store.title')}</div>
+    <button class="choice" data-go="L3" data-el="store-gm">
+      <span class="ci" style="background:var(--green-soft)">${leafIcon(24)}</span>
+      <span class="ct">Grünmarkt</span><span class="chev">${sym('chevR')}</span>
+    </button>
+    ${['Frischwerk', 'Dorfladen Plus', 'Marktplatz 24'].map(n => `
+    <button class="choice" disabled data-el="store-soon">
+      <span class="ci">${sym('cart')}</span><span class="ct">${n}</span><span class="soon">${t('pf.store.soon')}</span>
+    </button>`).join('')}
+  </div>`, { back: 'L1' }) });
+
+defScreen('L3', { frame: 'lea', cond: 'B', label: 'L3 · Wem gehört die Karte?', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.owner.title')}</div>
+    <button class="btn btn-secondary" data-go="L3-me" data-el="owner-me">${t('pf.owner.me')}</button>
+    <button class="btn btn-secondary" data-go="L4" data-el="owner-family">${t('pf.owner.family')}</button>
+  </div>`, { back: 'L2' }) });
+defScreen('L3-me', { frame: 'lea', cond: 'B', label: 'L3 · «Auf mich» (nicht verfügbar)', render: () => pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.owner.me')}</div>
+    <div class="info">${t('pf.owner.na')}</div>
+    <button class="btn btn-secondary" data-go="L3" data-el="na-back">${t('nav.back')}</button>
+  </div>`, { back: 'L3' }) });
+
+defScreen('L4', { frame: 'lea', cond: 'B', label: 'L4 · Karteninhaber:in einladen', render: () => {
+  const rel = state.run.inputs['inv.rel'] || 'mother';
+  return pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.invite.title')}</div>
+    <div class="info">${t('pf.invite.text')}</div>
+    <div class="field"><label for="inv-first">${t('pf.invite.first')}</label><input id="inv-first" data-bind="inv.first" placeholder="Sandra" autocomplete="off" value="${val('inv.first')}"></div>
+    <div class="field"><label for="inv-last">${t('pf.invite.last')}</label><input id="inv-last" data-bind="inv.last" placeholder="Meier" autocomplete="off" value="${val('inv.last')}"></div>
+    <div class="field"><label for="inv-rel">${t('pf.invite.rel')}</label>
+      <select id="inv-rel" data-bind="inv.rel">
+        ${['mother', 'father', 'other'].map(r => `<option value="${r}" ${rel === r ? 'selected' : ''}>${t('pf.invite.rel.' + r)}</option>`).join('')}
+      </select></div>
+    <div class="field"><label for="inv-phone">${t('pf.invite.phone')}</label><input id="inv-phone" type="tel" inputmode="tel" data-bind="inv.phone" placeholder="079 123 45 67" autocomplete="off" value="${val('inv.phone')}"></div>    <button class="btn btn-primary" data-go="L5" data-el="invite-next">${t('pf.next')}</button>
+  </div>`, { back: 'L3' });
+} });
+
+defScreen('L5', { frame: 'lea', cond: 'B', label: 'L5 · Vorschau SMS', render: () => {
+  const f = esc(inviteFirst());
+  return pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.preview.title', { first: f })}</div>
+    <div class="sms-preview"><div class="sender">SMS · Plateful</div>${inviteSmsHtml()}</div>
+    <button class="btn btn-primary" data-action="sendInvite" data-el="invite-send">${t('pf.preview.send')}</button>
+    <details class="more" data-el="what-next">
+      <summary data-el="what-next">${t('pf.preview.more')}</summary>
+      <ol>${[1, 2, 3, 4].map(i => `<li>${t('pf.preview.s' + i, { first: f })}</li>`).join('')}</ol>
+    </details>
+  </div>`, { back: 'L4' });
+} });
+
+function statusScreen() {
+  const b = B(), name = esc(inviteName());
+  const invited = b.invitedAt || TODAY;
+  const sent = !!b.sentAt, no = b.decision === 'no', got = b.delivered;
+  const step = (cls, mk, title, sub, extra) =>
+    `<li class="${cls}"><span class="mk">${mk}</span><div><div class="st">${title}</div>${sub ? `<div class="sd">${sub}</div>` : ''}${extra || ''}</div></li>`;
+  let s2;
+  if (no) s2 = step('fail', '✕', t('pf.status.s2no'), '');
+  else if (sent) s2 = step('done', '✓', t('pf.status.s2done', { name }), fmtDate(b.sentAt));
+  else s2 = step('current', '2', t('pf.status.s2wait', { name }), t('pf.status.s2waitSub', { first: esc(inviteFirst()) }),
+    `<div class="sb">${b.reminded
+      ? `<span class="muted small">✓ ${t('pf.status.reminded')}</span>`
+      : `<button class="btn btn-secondary btn-sm" data-action="remind" data-el="remind">${t('pf.status.remind')}</button>`}</div>`);
+  const s3 = got ? step('done', '✓', t('pf.status.s3'), '')
+    : sent ? step('current', '3', t('pf.status.s3'), t('pf.status.s3sub', { date: fmtDate(addDays(b.sentAt, 30)) }))
+    : step('pending', '3', t('pf.status.s3'), t('pf.status.s3subOpen'));
+  const s4 = got ? step('done', '✓', t('pf.status.s4'), '',
+      `<div class="sb"><button class="btn btn-primary btn-sm" data-go="L7" data-el="view-data">${t('pf.status.view')}</button></div>`)
+    : step('pending', '4', t('pf.status.s4'), '');
+  return pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.status.title')}</div>
+    <ol class="stepper">
+      ${step('done', '✓', t('pf.status.s1', { name }), fmtDate(invited))}
+      ${s2}${s3}${s4}
+    </ol>
+    <div class="note">${t('pf.status.note')}</div>
+  </div>`, { back: 'L0' });
+}
+function ensureInvited() { if (!B().invitedAt) B().invitedAt = TODAY; }
+defScreen('L6', { frame: 'lea', cond: 'B', label: 'L6 · Status: wartet auf Sandra', render: statusScreen,
+  onEnter: () => { ensureInvited(); } });
+defScreen('L6-sent', { frame: 'lea', cond: 'B', label: 'L6 · Status: Sandra hat gesendet', render: statusScreen,
+  onEnter: () => { ensureInvited(); B().decision = 'yes'; B().sentAt = B().sentAt || TODAY; B().delivered = false; } });
+defScreen('L6-no', { frame: 'lea', cond: 'B', label: 'L6 · Status: nicht freigegeben', render: statusScreen,
+  onEnter: () => { ensureInvited(); B().decision = 'no'; B().sentAt = null; B().delivered = false; } });
+defScreen('L6-done', { frame: 'lea', cond: 'B', label: 'L6 · Status: Daten erhalten', render: statusScreen,
+  onEnter: () => { ensureInvited(); B().decision = 'yes'; B().sentAt = B().sentAt || TODAY; B().delivered = true; } });
+
+/* ---------- Sample data (§7): fixed seed, ~142 trips, ~CHF 6'500 ---------- */
+const DATA = (function () {
+  let seed = 4821;
+  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  const C = [ // [catKey, de, en, price, weight]
+    ['veg','Äpfel 1 kg','Apples 1 kg',3.95,3],['veg','Bananen','Bananas',2.40,3],['veg','Karotten 1 kg','Carrots 1 kg',2.20,2],['veg','Tomaten 500 g','Tomatoes 500 g',3.50,2],['veg','Kopfsalat','Lettuce',1.90,2],['veg','Zwiebeln 1 kg','Onions 1 kg',2.30,1],['veg','Kartoffeln 2.5 kg','Potatoes 2.5 kg',4.50,1],['veg','Gurke','Cucumber',1.30,2],
+    ['dairy','Vollmilch 1 l','Whole milk 1 l',1.75,4],['dairy','Joghurt nature 500 g','Plain yoghurt 500 g',2.10,2],['dairy','Butter 250 g','Butter 250 g',3.90,1],['dairy','Gruyère 250 g','Gruyère 250 g',5.80,1],['dairy','Mozzarella','Mozzarella',1.95,1],['dairy','Eier 6 Stk.','Eggs 6 pcs',4.20,2],
+    ['bread','Ruchbrot 500 g','Brown bread 500 g',2.60,3],['bread','Zopf 500 g','Plaited bread 500 g',4.20,1],['bread','Gipfeli 4 Stk.','Croissants 4 pcs',3.20,1],['bread','Toastbrot','Toast bread',2.80,1],
+    ['meat','Pouletbrust 400 g','Chicken breast 400 g',9.90,2],['meat','Hackfleisch 500 g','Minced beef 500 g',8.50,1],['meat','Lachs 250 g','Salmon 250 g',8.90,1],['meat','Cervelat 2 Stk.','Sausages 2 pcs',3.60,1],['meat','Schinken 150 g','Ham 150 g',4.80,1],
+    ['pantry','Spaghetti 500 g','Spaghetti 500 g',1.60,2],['pantry','Reis 1 kg','Rice 1 kg',2.90,1],['pantry','Tomatensauce','Tomato sauce',2.20,1],['pantry','Mehl 1 kg','Flour 1 kg',1.40,1],['pantry','Olivenöl 5 dl','Olive oil 5 dl',7.50,1],['pantry','Kaffee 500 g','Coffee 500 g',7.90,1],
+    ['snacks','Schokolade 100 g','Chocolate 100 g',2.20,2],['snacks','Chips','Crisps',3.40,1],['snacks','Guetzli','Biscuits',2.90,1],['snacks','Glace','Ice cream',5.50,1],
+    ['drinks','Mineralwasser 6 × 1.5 l','Mineral water 6 × 1.5 l',3.90,2],['drinks','Orangensaft 1 l','Orange juice 1 l',2.60,1],['drinks','Eistee 1.5 l','Iced tea 1.5 l',1.80,1],['drinks','Bier 6 × 33 cl','Beer 6 × 33 cl',8.50,1],
+    ['home','WC-Papier 8 Rollen','Toilet paper 8 rolls',6.90,1],['home','Abwaschmittel','Washing-up liquid',2.90,1],['home','Waschmittel','Laundry detergent',12.90,1],['home','Abfallsäcke','Bin bags',4.50,1],
+  ];
+  const bag = []; C.forEach((c, i) => { for (let k = 0; k < c[4]; k++) bag.push(i); });
+  const N = 142, start = new Date('2025-10-01T12:00:00');
+  const rows = [];
+  for (let i = 0; i < N; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + Math.min(364, Math.floor(i * 365 / N + rnd() * 2)));
+    const date = d.toISOString().slice(0, 10);
+    const items = 6 + Math.floor(rnd() * 9);
+    for (let k = 0; k < items; k++) {
+      const c = C[bag[Math.floor(rnd() * bag.length)]];
+      const qty = rnd() < 0.8 ? 1 : 2;
+      rows.push({ trip: i, datum: date, filiale: 'Grünmarkt Wil', ci: C.indexOf(c), menge: qty, preis: c[3] * qty });
+    }
+  }
+  // scale prices so the total lands at ~CHF 6'500, rounded to 5 Rappen
+  const raw = rows.reduce((s, r) => s + r.preis, 0), f = 6500 / raw;
+  rows.forEach(r => { r.preis = Math.round(r.preis * f * 20) / 20; });
+  return { C, rows, trips: N };
+})();
+function dataSummary() {
+  const byCat = {}, byMonth = {};
+  let total = 0;
+  DATA.rows.forEach(r => {
+    const cat = DATA.C[r.ci][0], m = r.datum.slice(0, 7);
+    byCat[cat] = (byCat[cat] || 0) + r.preis;
+    byMonth[m] = byMonth[m] || { trips: new Set(), sum: 0 };
+    byMonth[m].trips.add(r.trip); byMonth[m].sum += r.preis;
+    total += r.preis;
+  });
+  return { byCat, byMonth, total };
+}
+function csvLines(n) {
+  const en = state.settings.lang === 'en';
+  const head = 'datum,filiale,artikel,kategorie,menge,preis_chf';
+  const q = s => /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  return [head].concat(DATA.rows.slice(0, n).map(r => {
+    const c = DATA.C[r.ci];
+    return [r.datum, r.filiale, q(en ? c[2] : c[1]), q(t('cat')[c[0]]), r.menge, r.preis.toFixed(2)].join(',');
+  }));
+}
+function dataScreen() {
+  const s = dataSummary();
+  const cats = Object.keys(t('cat')).map(k => [k, s.byCat[k] || 0]).sort((a, b) => b[1] - a[1]);
+  const max = cats[0][1];
+  const months = Object.keys(s.byMonth).sort();
+  return pfShell(`
+  <div class="pad">
+    <div class="pf-h">${t('pf.home.title')}</div>
+    <div class="stat"><span class="big">${t('pf.data.imported', { n: DATA.trips })}</span><span class="small muted">${t('pf.data.total', { sum: 'CHF ' + chf(s.total) })}</span></div>
+    <div class="sec-h">${t('pf.data.byCat')}</div>
+    ${cats.map(([k, v]) => `<div class="bar-row"><div class="bl"><span>${t('cat')[k]}</span><span class="muted">CHF ${chf(v)}</span></div><div class="bt"><i style="width:${(v / max * 100).toFixed(1)}%"></i></div></div>`).join('')}
+    <div class="sec-h" style="margin-top:20px">${t('pf.data.byMonth')}</div>
+    <table class="mt"><thead><tr><th>${t('pf.data.month')}</th><th class="n">${t('pf.data.trips')}</th><th class="n">${t('pf.data.sum')}</th></tr></thead><tbody>
+      ${months.map(m => `<tr><td>${t('monthsShort')[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</td><td class="n">${s.byMonth[m].trips.size}</td><td class="n">${chf(s.byMonth[m].sum)}</td></tr>`).join('')}
+    </tbody></table>
+    <button class="btn btn-secondary" data-action="csvOpen" data-el="csv-open">${t('pf.data.csv')}</button>
+  </div>`, { back: 'L6' }) + (B().csvOpen ? `
+  <div class="overlay bottom" data-action="csvClose" data-el="csv-backdrop">
+    <div class="sheet" data-stop>
+      <div class="grip"></div>
+      <h4>${t('pf.data.csvTitle')}</h4>
+      <div class="csv">${esc(csvLines(10).join('\n'))}</div>
+      <div class="pad" style="padding-top:0;padding-bottom:0"><button class="btn btn-secondary" data-action="csvClose" data-el="csv-close">${t('pf.data.close')}</button></div>
+    </div>
+  </div>` : '');
+}
+function setDelivered() { ensureInvited(); B().decision = 'yes'; B().sentAt = B().sentAt || TODAY; B().delivered = true; }
+defScreen('L7', { frame: 'lea', cond: 'B', label: 'L7 · Daten erhalten', render: dataScreen,
+  onEnter: () => { setDelivered(); B().csvOpen = false; } });
+defScreen('L7-csv', { frame: 'lea', cond: 'B', label: 'L7 · CSV-Vorschau', render: dataScreen,
+  onEnter: () => { setDelivered(); B().csvOpen = true; } });
+
+/* =========================================================
+   SANDRA – phone OS
+   ========================================================= */
+
+/* ---------- Mailbox ---------- */
+function mailById(id) {
+  if (id === 'gm') return {
+    id, fromName: t('a.mail.fromName'), from: 'service@gruenmarkt.example',
+    subject: t('a.mail.subject'), date: t('a.mail.date'), dateShort: t('a.mail.dateShort'),
+    preview: t('a.mail.p1') + ' ' + t('a.mail.p2', { link: t('a.mail.link') }),
+    formal: true, canReply: true, screen: 'A2',
+    body: () => `
+      <p>${t('a.mail.p1')}</p>
+      <p>${t('a.mail.p2', { link: `<a href="#" data-action="openAccount" data-el="link-account">${t('a.mail.link')}</a>` })}</p>
+      <p>${t('a.mail.p3')}</p>
+      <p>${t('a.mail.p4')}</p>
+      <p>${t('a.mail.p5')}</p>
+      <p class="fine">${t('a.mail.fine')}</p>`,
+  };
+  if (id === 'bounce') return {
+    id, fromName: t('a.bounce.fromName'), from: 'mailer-daemon@mail.example',
+    subject: t('a.bounce.subject'), date: t('os.now'), dateShort: t('os.now'),
+    preview: t('a.bounce.recipient') + ' service@gruenmarkt.example',
+    formal: false, canReply: false, screen: 'A2-bounce',
+    body: () => `<p>${t('a.bounce.subject')}</p><p>${t('a.bounce.recipient')} service@gruenmarkt.example</p>`,
+  };
+  if (id === 'gmcheck') return {
+    id, fromName: t('s5.fromName'), from: 'datenschutz@gruenmarkt.example',
+    subject: t('s5.subject'), date: fmtDate(TODAY), dateShort: t('os.now'),
+    preview: t('s5.text'),
+    formal: false, canReply: false, screen: 'S5',
+    body: () => `
+      <p>${t('s5.text')}</p>
+      ${state.run.b.recheckOk
+        ? `<p class="confirmed">${t('s5.done')}</p>`
+        : `<button class="btn btn-green" data-action="recheckGo" data-el="recheck-go">${t('s5.btn')}</button>`}
+      <p style="margin-top:16px">${t('s5.fromName')}</p>`,
+  };
+  return null;
+}
+function mailbox() {
+  const r = S(), ids = [];
+  if (isA()) {
+    if (r.bounce) ids.push('bounce');
+    ids.push('gm');
+  } else if (state.settings.recheck && state.run.b.sentAt) {
+    ids.push('gmcheck');
+  }
+  return ids.map(mailById);
+}
+function unreadMails() { return mailbox().filter(m => !S().read[m.id]); }
+
+/* ---------- SMS (condition B) ---------- */
+function smsMessages() {
+  const b = state.run.b, list = [];
+  if (isA()) return list;
+  if (b.invitedAt) list.push({ id: 'invite', html: inviteSmsHtml().replace('plateful.example/ok/4821', `<a href="#" data-action="smsLink" data-el="sms-link">plateful.example/ok/4821</a>`), preview: t('s0.notif') });
+  if (b.reminded) list.push({ id: 'reminder', html: t('sms.reminder').replace('plateful.example/ok/4821', `<a href="#" data-action="smsLink" data-el="sms-link-reminder">plateful.example/ok/4821</a>`), preview: t('sms.reminder') });
+  if (b.delivered) list.push({ id: 'delivered', html: t('s6.sms', { link: '<a href="#" data-action="delLink" data-el="sms-link-delete">plateful.example/del/4821</a>' }), preview: t('s6.sms', { link: 'plateful.example/del/4821' }) });
+  return list;
+}
+function unreadSms() {
+  const b = state.run.b;
+  // once Sandra has answered, the invitation no longer counts as unread
+  return smsMessages().filter(m => !b.smsRead[m.id] && !((m.id === 'invite' || m.id === 'reminder') && b.decision));
+}
+
+/* ---------- Notifications ---------- */
+function sandraNotifications() {
+  const sms = unreadSms().map(m => ({
+    kind: 'sms', app: t('os.app.sms'), when: t('os.now'),
+    text: `<b>Plateful</b><br>${esc(m.id === 'invite' ? t('s0.notif') : m.preview)}`,
+    action: 'openSms', id: m.id,
+  }));
+  const mails = unreadMails().map(m => ({
+    kind: 'mail', app: t('os.app.mail'), when: m.dateShort,
+    text: `<b>${esc(m.fromName)}</b><br>${esc(m.subject)}`,
+    action: 'openMail', id: m.id,
+  }));
+  return sms.concat(mails);
+}
+function clockTime() { return '9:41'; }
+
+/* ---------- Home ---------- */
+function homeScreen() {
+  const notifs = sandraNotifications();
+  const list = notifs.length
+    ? notifs.map(n => `
+      <button class="notif" data-action="${n.action}" data-id="${n.id}" data-el="notif-${n.kind}-${n.id}">
+        <span class="ico ico-${n.kind}">${ICON[n.kind]}</span>
+        <span style="flex:1">
+          <span class="meta"><b>${esc(n.app)}</b><span>${esc(n.when)}</span></span>
+          <span class="txt">${n.text}</span>
+        </span>
+      </button>`).join('')
+    : `<div class="home-empty">${t('os.noNotifs')}</div>`;
+  const mailBadge = unreadMails().length, smsBadge = unreadSms().length;
+  return `<div class="home">
+    <div class="home-date"><div class="clock">${clockTime()}</div><div class="day">${t('os.weekday')}</div></div>
+    ${list}
+    <div class="dock">
+      <button class="app-ico" data-action="openApp" data-app="sms" data-el="app-sms"><span class="sq ico-sms">${ICON.sms}${smsBadge ? `<span class="badge">${smsBadge}</span>` : ''}</span><span class="lbl">${t('os.app.sms')}</span></button>
+      <button class="app-ico" data-action="openApp" data-app="mail" data-el="app-mail"><span class="sq ico-mail">${ICON.mail}${mailBadge ? `<span class="badge">${mailBadge}</span>` : ''}</span><span class="lbl">${t('os.app.mail')}</span></button>
+      <button class="app-ico" data-action="openApp" data-app="web" data-el="app-web"><span class="sq ico-web">${ICON.web}</span><span class="lbl">${t('os.app.web')}</span></button>
+    </div>
+  </div>`;
+}
+defScreen('home', { frame: 'sandra', cond: '*', label: 'Homescreen', render: homeScreen });
+
+/* ---------- Messages (SMS) ---------- */
+defScreen('sms-list', { frame: 'sandra', cond: '*', label: 'Nachrichten (Liste)', hidden: true, render: () => {
+  const msgs = smsMessages();
+  const last = msgs[msgs.length - 1];
+  return `
+  <div class="app-head"><button class="nav" data-action="home" data-el="back-home">${sym('chevL')}<span>${t('nav.back')}</span></button><span class="ttl"></span><span style="width:60px"></span></div>
+  <h2 class="app-title">${t('sms.title')}</h2>
+  ${last ? `<button class="thread-row" data-go="S1" data-el="thread-plateful">
+      <span class="udot" style="width:10px;height:10px;border-radius:50%;flex:none;background:${unreadSms().length ? 'var(--mailblue)' : 'transparent'}"></span>
+      <span class="av">${plateIcon(30, true)}</span>
+      <span class="mr"><span class="from">Plateful<span>9:41</span></span><span class="prev">${esc(last.preview)}</span></span>
+    </button>` : `<div class="empty-state">${t('sms.empty')}</div>`}`;
+} });
+
+/* ---------- Condition B – Sandra ---------- */
+function smsThread() {
+  const msgs = smsMessages();
+  msgs.forEach(m => { state.run.b.smsRead[m.id] = true; });
+  return `
+  <div class="app-head">
+    <button class="nav" data-go="sms-list" data-el="back-sms">${sym('chevL')}</button>
+    <div class="thread-head"><span class="av">${plateIcon(26, true)}</span>Plateful</div>
+    <span style="width:44px"></span>
+  </div>
+  <div class="thread">
+    <div class="ts">${t('sms.today')}</div>
+    ${msgs.map(m => `<div class="bubble">${m.html}</div>`).join('')}
+  </div>`;
+}
+defScreen('S0', { frame: 'sandra', cond: 'B', label: 'S0 · Homescreen mit SMS-Mitteilung', render: homeScreen,
+  onEnter: () => { ensureInvited(); delete state.run.b.smsRead.invite; } });
+defScreen('S1', { frame: 'sandra', cond: 'B', label: 'S1 · SMS von Plateful', render: smsThread,
+  onEnter: () => { ensureInvited(); } });
+
+function pfWeb(url, body) {
+  return browser(url, `<div class="pfw-head">${plateIcon(24)}<span>Plateful</span></div>${body}`, null);
+}
+function exampleRows() {
+  return DATA.rows.slice(0, 3).map(r => {
+    const c = DATA.C[r.ci];
+    return `<div><span><small>${fmtDate(r.datum)}</small>${esc(state.settings.lang === 'en' ? c[2] : c[1])}</span><span>CHF ${r.preis.toFixed(2)}</span></div>`;
+  }).join('');
+}
+defScreen('S2', { frame: 'sandra', cond: 'B', label: 'S2 · Webseite «Bestätigen»',
+  onEnter: () => { ensureInvited(); S().lastWeb = 'S2'; },
+  render: () => { const b = state.run.b; return pfWeb('plateful.example/ok/4821', `
+  <div class="pfw">
+    <h2>${t('s2.title')}</h2>
+    <ul class="facts">
+      <li><span class="em">${sym('receipt')}</span><span>${t('s2.what')}</span></li>
+      <li><span class="em">${sym('eye')}</span><span>${t('s2.who')}<br>
+        <button class="ex-btn" data-action="toggleExample" data-el="example" aria-expanded="${b.example}">${t('s2.example')}</button>
+        ${b.example ? `<div class="example">${exampleRows()}</div>` : ''}</span></li>
+      <li><span class="em">${sym('once')}</span><span>${t('s2.often')}</span></li>
+      <li><span class="em">${sym('tag')}</span><span>${t('s2.cost')}</span></li>
+      <li><span class="em">${sym('trash')}</span><span>${t('s2.after')}</span></li>
+    </ul>
+    <div class="goodtoknow" style="margin:0 0 14px">${t('s2.why')}</div>
+    <div class="nextbox">
+      <b>${t('s2.how')}</b>
+      <ul class="checks">${[1, 2, 3].map(i => `<li>
+        <button class="check-item" data-action="toggleHow" data-i="${i}" data-el="how-${i}" aria-expanded="${b.howOpen === i}">
+          <span class="ck">${CHECK}</span><span class="tx">${t('s2.how' + i).replace(/^✓\s*/, '')}</span><span class="more" aria-hidden="true">${sym(b.howOpen === i ? 'close' : 'info')}</span>
+        </button>
+        ${b.howOpen === i ? `<div class="how-info">${t('s2.howInfo' + i)}<div class="basis"><b>${t('s2.basis')}</b> ${t('s2.howBasis' + i)}</div></div>` : ''}
+      </li>`).join('')}</ul>
+    </div>
+    <button class="btn btn-primary" data-action="consentYes" data-el="yes">${t('s2.yes')}</button>
+    <button class="btn btn-secondary" data-action="consentNo" data-el="no">${t('s2.no')}</button>
+    <div class="fold">
+      <button class="fold-btn" data-action="toggleFold" data-fold="details" data-el="details" aria-expanded="${!!b.detailsOpen}"><span>${t('s2.details')}</span><span class="fchev${b.detailsOpen ? ' open' : ''}">${sym('chevR')}</span></button>
+      ${b.detailsOpen ? `<div class="fold-body">
+        <b>${t('s2.detailsTitle')}</b>
+        <ul>${[1, 2, 3, 4].map(i => `<li>${t('s2.details' + i)}</li>`).join('')}</ul>
+        <p style="margin:8px 0 0">${t('s2.detailsHonest')}</p>
+      </div>` : ''}
+      <button class="fold-btn" data-action="toggleFold" data-fold="request" data-el="request" aria-expanded="${!!b.requestOpen}"><span>${t('s2.request')}</span><span class="fchev${b.requestOpen ? ' open' : ''}">${sym('chevR')}</span></button>
+      ${b.requestOpen ? `<div class="fold-body">${requestHtml()}</div>` : ''}
+    </div>
+  </div>
+  <div class="pfw-foot"><button data-go="S2-privacy" data-el="privacy">${t('s2.privacy')}</button></div>`); } });
+defScreen('S2-example', { frame: 'sandra', cond: 'B', label: 'S2 · «Beispiel ansehen» offen',
+  onEnter: () => { ensureInvited(); S().lastWeb = 'S2'; state.run.b.example = true; },
+  render: () => screens.S2.render() });
+defScreen('S2-details', { frame: 'sandra', cond: 'B', label: 'S2 · «Details zur Erlaubnis» offen',
+  onEnter: () => { ensureInvited(); S().lastWeb = 'S2'; state.run.b.detailsOpen = true; },
+  render: () => screens.S2.render() });
+defScreen('S2-how', { frame: 'sandra', cond: 'B', label: 'S2 · Rechtliche Erklärung zu ✓ 1 offen',
+  onEnter: () => { ensureInvited(); S().lastWeb = 'S2'; state.run.b.howOpen = 1; },
+  render: () => screens.S2.render() });
+defScreen('S2-request', { frame: 'sandra', cond: 'B', label: 'S2 · «Was Plateful an Grünmarkt schickt» offen',
+  onEnter: () => { ensureInvited(); S().lastWeb = 'S2'; state.run.b.requestOpen = true; },
+  render: () => screens.S2.render() });
+
+/* Request text Plateful sends to Grünmarkt on Sandra's behalf (§4 – shown only, never sent by Sandra) */
+function requestHtml() {
+  const name = esc(inviteName()), last = esc((state.run.inputs['inv.last'] || '').trim() || 'Meier');
+  const date = fmtDate(state.run.b.sentAt || TODAY);
+  return `<div class="req">
+    <div><span class="k">${t('request.fromLbl')}</span> ${t('request.from', { name })}</div>
+    <div><span class="k">${t('request.toLbl')}</span> ${t('request.to')}</div>
+    <div><span class="k">${t('request.subjectLbl')}</span> ${t('request.subject', { name })}</div>
+    <div class="req-body">${t('request.body', { name, last, date })}</div>
+  </div>`;
+}
+defScreen('S2-privacy', { frame: 'sandra', cond: 'B', label: 'S2 · Datenschutzhinweise (Platzhalter)',
+  render: () => browser('plateful.example/datenschutz', `<div class="pfw-head">${plateIcon(24)}<span>Plateful</span></div>
+  <div class="pfw"><h2>${t('s2.privacy')}</h2><p class="muted">${t('s2.privacyText')}</p></div>`, 'S2') });
+defScreen('S2-no', { frame: 'sandra', cond: 'B', label: 'S2 · «Nein, danke»',
+  onEnter: () => { ensureInvited(); const b = state.run.b; b.decision = 'no'; b.sentAt = null; b.delivered = false; S().lastWeb = 'S2-no'; },
+  render: () => pfWeb('plateful.example/ok/4821', `<div class="pfw"><p style="font-size:20px">${t('s2no.text')}</p></div>`) });
+
+function grantPermission() {
+  const b = state.run.b;
+  ensureInvited();
+  b.decision = 'yes'; b.sentAt = b.sentAt || TODAY; b.revoked = false; b.deleted = false;
+}
+defScreen('S4', { frame: 'sandra', cond: 'B', label: 'S4 · Webseite «Erledigt»',
+  onEnter: () => { if (!state.run.b.revoked) grantPermission(); S().lastWeb = 'S4'; },
+  render: () => pfWeb('plateful.example/ok/4821', `
+  <div class="pfw">
+    <div class="big-ok">✓</div>
+    <h2>${t('s4.title', { first: esc(inviteFirst()) })}</h2>
+    <p>${t('s4.text')}</p>
+    <div class="goodtoknow">${t('s4.good')}</div>
+    ${state.run.b.revoked
+      ? `<div class="info" role="status" style="margin-top:16px">${t('s4.revoked')}</div>`
+      : `<p style="margin-top:16px"><button class="ex-btn" data-action="revoke" data-el="revoke">${t('s4.revoke')}</button></p>`}
+  </div>`) });
+defScreen('S4-revoked', { frame: 'sandra', cond: 'B', label: 'S4 · Erlaubnis zurückgenommen',
+  onEnter: () => { ensureInvited(); const b = state.run.b; b.decision = 'no'; b.sentAt = null; b.delivered = false; b.revoked = true; S().lastWeb = 'S4'; },
+  render: () => screens.S4.render() });
+
+/* Variant «Identitätsprüfung Grünmarkt (Login)»: mail → existing Grünmarkt login → confirm */
+defScreen('S5', { frame: 'sandra', cond: 'B', label: 'S5 · Identitätsprüfung: Mail von Grünmarkt', render: mailView,
+  onEnter: () => { grantPermission(); openMailScreen('gmcheck'); } });
+defScreen('S5-login', { frame: 'sandra', cond: 'B', label: 'S5 · Identitätsprüfung: Grünmarkt-Login',
+  onEnter: () => { grantPermission(); S().lastWeb = 'S5-login'; },
+  render: () => gmLoginPage('gmLoginB', 'S5') });
+defScreen('S5-confirm', { frame: 'sandra', cond: 'B', label: 'S5 · Identitätsprüfung: Anfrage bestätigen',
+  onEnter: () => { grantPermission(); S().lastWeb = 'S5-confirm'; },
+  render: () => browser('gruenmarkt.example/konto/anfragen', `${gmHeader()}
+  <div class="gm-page">
+    <h2>${t('s5.confirmTitle')}</h2>
+    <p>${t('s5.confirmText')}</p>
+    ${state.run.b.recheckOk
+      ? `<p class="confirmed">${t('s5.done')}</p>`
+      : `<button class="btn btn-green" data-action="recheckYes" data-el="recheck-yes">${t('s5.confirmYes')}</button>
+         <button class="btn btn-secondary" data-action="recheckNo" data-el="recheck-no">${t('s5.confirmNo')}</button>`}
+  </div>`, null) });
+
+/* Outlook: interface instead of power of attorney – static, only via «Springen zu» */
+defScreen('S-future', { frame: 'sandra', cond: 'B', label: 'Ausblick: Schnittstelle (nicht Teil des Tests)',
+  render: () => pfWeb('plateful.example/ok/4821', `
+  <div class="pfw">
+    <div class="future-tag">${t('future.tag')}</div>
+    <h2>${t('future.title')}</h2>
+    <ul class="facts">
+      <li><span class="em">${sym('receipt')}</span><span>${t('s2.what')}</span></li>
+      <li><span class="em">${sym('eye')}</span><span>${t('s2.who')}</span></li>
+      <li><span class="em">${sym('once')}</span><span>${t('s2.often')}</span></li>
+      <li><span class="em">${sym('tag')}</span><span>${t('s2.cost')}</span></li>
+      <li><span class="em">${sym('trash')}</span><span>${t('s2.after')}</span></li>
+    </ul>
+    <button class="btn btn-green" data-el="future-connect">${t('future.btn')}</button>
+    <p class="muted" style="font-style:italic;margin-top:10px">${t('future.note')}</p>
+  </div>`) });
+
+defScreen('S6', { frame: 'sandra', cond: 'B', label: 'S6 · SMS «Lea hat die Daten erhalten»', render: smsThread,
+  onEnter: () => { setDelivered(); } });
+defScreen('S1-reminder', { frame: 'sandra', cond: 'B', label: 'S1 · SMS mit Erinnerung', render: smsThread,
+  onEnter: () => { ensureInvited(); state.run.b.reminded = true; } });
+defScreen('S7', { frame: 'sandra', cond: 'B', label: 'S7 · Erlaubnis zurücknehmen und Daten löschen',
+  onEnter: () => { if (!state.run.b.deleted) setDelivered(); S().lastWeb = 'S7'; },
+  render: () => pfWeb('plateful.example/del/4821', `
+  <div class="pfw">
+    ${state.run.b.deleted
+      ? `<div class="big-ok">✓</div><p>${t('del.done')}</p>`
+      : `<h2>${t('del.title')}</h2><p>${t('del.text')}</p>
+         <button class="btn btn-primary" data-action="deleteData" data-el="delete-yes">${t('del.yes')}</button>
+         <button class="btn btn-secondary" data-action="home" data-el="delete-no">${t('del.no')}</button>`}
+  </div>`) });
+defScreen('S7-done', { frame: 'sandra', cond: 'B', label: 'S7 · Daten gelöscht',
+  onEnter: () => { ensureInvited(); const b = state.run.b; b.decision = 'no'; b.sentAt = null; b.delivered = false; b.revoked = true; b.deleted = true; S().lastWeb = 'S7'; },
+  render: () => screens.S7.render() });
+
+/* ---------- Mail app ---------- */
+function mailInbox() {
+  const list = mailbox();
+  return `
+  <div class="app-head"><button class="nav" data-action="home" data-el="back-home">${sym('chevL')}<span>${t('nav.back')}</span></button><span class="ttl"></span><span style="width:60px"></span></div>
+  <h2 class="app-title">${t('mail.inbox')}</h2>
+  ${list.length ? list.map(m => `
+    <button class="mail-row" data-action="openMail" data-id="${m.id}" data-el="mail-${m.id}">
+      <span class="udot ${S().read[m.id] ? 'read' : ''}"></span>
+      <span class="mr">
+        <span class="from">${esc(m.fromName)}<span>${esc(m.dateShort)}</span></span>
+        <span class="subj">${esc(m.subject)}</span>
+        <span class="prev">${esc(m.preview)}</span>
+      </span>
+    </button>`).join('') : `<div class="empty-state">${t('mail.empty')}</div>`}`;
+}
+function mailView() {
+  const m = mailById(S().mailId);
+  if (!m) return mailInbox();
+  return `
+  <div class="app-head"><button class="nav" data-go="mail-inbox" data-el="back-inbox">${sym('chevL')}<span>${t('mail.inbox')}</span></button></div>
+  <div class="mail-hdr">
+    <div class="subj">${esc(m.subject)}</div>
+    <div class="line"><span class="k">${t('mail.from')}</span> ${esc(m.fromName)} &lt;${esc(m.from)}&gt;</div>
+    <div class="line"><span class="k">${t('mail.to')}</span> ${t('mail.me')}</div>
+    <div class="line"><span class="k">${t('mail.date')}</span> ${esc(m.date)}</div>
+  </div>
+  <div class="mail-body ${m.formal ? 'formal' : ''}">${m.body()}</div>
+  ${m.canReply ? `<div class="mail-toolbar"><button data-go="A2-reply" data-el="reply">${ICON.reply}${t('mail.reply')}</button></div>` : ''}`;
+}
+function openMailScreen(id) { S().mailId = id; S().read[id] = true; }
+
+defScreen('mail-inbox', { frame: 'sandra', cond: '*', label: 'A1 · Mail-App, Posteingang', render: mailInbox });
+defScreen('mail-view', { frame: 'sandra', cond: '*', label: 'Mail (Ansicht)', hidden: true, render: mailView });
+defScreen('A2', { frame: 'sandra', cond: 'A', label: 'A2 · Grünmarkt-Mail geöffnet', render: mailView,
+  onEnter: () => openMailScreen('gm') });
+defScreen('A2-reply', { frame: 'sandra', cond: 'A', label: 'A2 · Antwort-Entwurf', onEnter: () => { S().mailId = 'gm'; }, render: () => {
+  const m = mailById('gm');
+  return `
+  <div class="app-head">
+    <button class="nav" data-go="A2" data-el="reply-cancel">${t('mail.cancel')}</button>
+    <button class="btn-send" data-action="sendReplyA" data-el="reply-send">${t('mail.send')}</button>
+  </div>
+  <div class="compose-field"><span class="k">${t('mail.to')}</span><span class="v">${esc(m.from)}</span></div>
+  <div class="compose-field"><span class="k">${t('mail.subject')}</span><span class="v">${esc(t('mail.re') + m.subject)}</span></div>
+  <div class="compose-body"><textarea data-bind="a.reply" aria-label="Text">${val('a.reply')}</textarea></div>`;
+} });
+defScreen('A2-bounce', { frame: 'sandra', cond: 'A', label: 'A2 · Unzustellbar (Rückläufer)', render: mailView,
+  onEnter: () => { S().bounce = true; openMailScreen('bounce'); } });
+
+/* ---------- Browser ---------- */
+function browser(url, body, backTarget) {
+  return `
+  <div class="urlbar">
+    <button class="bk" ${backTarget ? `data-go="${backTarget}"` : 'disabled'} data-el="web-back" aria-label="${t('nav.back')}">${sym('chevL')}</button>
+    <div class="url ${url ? '' : 'ph'}">${url ? ICON.lock + esc(url) : esc(t('web.placeholder'))}</div>
+    <button class="bk" data-action="home" data-el="web-close" aria-label="${t('nav.home')}">${sym('close')}</button>
+  </div>${body}`;
+}
+defScreen('web-blank', { frame: 'sandra', cond: '*', label: 'Browser (leer)', hidden: true, render: () =>
+  browser('', `<div class="empty-state">${t('web.newTab')}</div>`) });
+
+function gmHeader() {
+  return `<div class="gm-head"><div class="gm-brand">${leafIcon(22, '#fff')}<span>Grünmarkt</span></div><div class="acct">${t('gm.account')}</div></div>`;
+}
+const MONTHS = ['2026-09','2026-08','2026-07','2026-06','2026-05','2026-04','2026-03','2026-02','2026-01','2025-12','2025-11','2025-10'];
+function monthName(ym) { const [y, m] = ym.split('-'); return t('gm.months')[Number(m) - 1] + ' ' + y; }
+
+function gmLoginPage(action, back) {
+  return browser('gruenmarkt.example/konto', `${gmHeader()}
+  <div class="gm-page">
+    <h2>${t('gm.login.title')}</h2>
+    <div class="field"><label for="gm-user">${t('gm.login.user')}</label><input id="gm-user" data-bind="gm.user" autocomplete="off" value="${val('gm.user')}"></div>
+    <div class="field"><label for="gm-pw">${t('gm.login.pw')}</label><input id="gm-pw" type="password" data-bind="gm.pw" autocomplete="off" value="${val('gm.pw')}"></div>
+    <button class="btn btn-green" data-action="${action}" data-el="gm-login">${t('gm.login.btn')}</button>
+  </div>`, back);
+}
+defScreen('A3-login', { frame: 'sandra', cond: 'A', label: 'A3 · Grünmarkt-Konto, Login', onEnter: () => { S().lastWeb = 'A3-login'; }, render: () =>
+  gmLoginPage('gmLogin', S().mailId ? 'A2' : null) });
+
+function historyPage() {
+  const r = S();
+  const banner = r.lastSaved ? `<div class="banner-ok" role="status">✓ ${t('gm.saved')}: Gruenmarkt_${r.lastSaved}.pdf</div>` : '';
+  const rows = MONTHS.map(ym => `
+    <button class="pdf-row" data-action="gmPdf" data-month="${ym}" data-el="pdf-${ym}">
+      ${pdfIcon()}<span>${monthName(ym)}</span>${r.saved[ym] ? '<span class="ok">✓</span>' : ''}
+    </button>`).join('');
+  return `${gmHeader()}<div class="gm-page"><h2>${t('gm.hist.title')}</h2>${banner}${rows}</div>`;
+}
+function pwDialog() {
+  const ym = S().pwMonth;
+  return `<div class="overlay center">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h4>${t('gm.pw.title')}</h4>
+      <div class="muted small" style="margin-bottom:12px">Gruenmarkt_${ym}.pdf</div>
+      <div class="field"><label for="gm-pdfpw">${t('gm.pw.text')}</label><input id="gm-pdfpw" type="password" inputmode="numeric" data-bind="gm.pdfpw" autocomplete="off" value="${val('gm.pdfpw')}"></div>
+      <button class="btn btn-green" data-action="gmPdfOpen" data-el="pdfpw-ok">${t('gm.pw.ok')}</button>
+      <button class="btn btn-link" data-action="gmPdfCancel" data-el="pdfpw-cancel">${t('gm.pw.cancel')}</button>
+    </div>
+  </div>`;
+}
+defScreen('A3-history', { frame: 'sandra', cond: 'A', label: 'A3 · Einkaufshistorie (PDF-Liste)',
+  onEnter: () => { S().loggedIn = true; S().lastWeb = 'A3-history'; },
+  render: () => browser('gruenmarkt.example/konto/einkaeufe', historyPage(), null) + (S().pwMonth ? pwDialog() : '') });
+defScreen('A3-password', { frame: 'sandra', cond: 'A', label: 'A3 · Passwortabfrage PDF',
+  onEnter: () => { S().loggedIn = true; S().lastWeb = 'A3-history'; if (!S().pwMonth) S().pwMonth = '2026-09'; },
+  render: () => browser('gruenmarkt.example/konto/einkaeufe', historyPage(), null) + pwDialog() });
+defScreen('A3-saved', { frame: 'sandra', cond: 'A', label: 'A3 · «Datei gespeichert»',
+  onEnter: () => { const r = S(); r.loggedIn = true; r.lastWeb = 'A3-history'; r.pwMonth = null; r.saved['2026-09'] = true; r.lastSaved = '2026-09'; },
+  render: () => browser('gruenmarkt.example/konto/einkaeufe', historyPage(), null) });
+
+/* ---------- Questionnaire (§6) – one question per screen ---------- */
+// q3b only in condition B → "Frage n von 6" in B, "von 5" in A
+function qOrder() { return isA() ? ['q1', 'q2', 'q3', 'q4', 'q5'] : ['q1', 'q2', 'q3', 'q3b', 'q4', 'q5']; }
+function qWrap(n, body) {
+  const order = qOrder(), pos = order.indexOf('q' + n) + 1, total = order.length;
+  return `<div class="q">
+    <div class="qp">${t('q.progress', { n: pos, total })}</div>
+    <div class="qbar"><i style="width:${pos / total * 100}%"></i></div>
+    <h2>${t('q' + n)}</h2>${body}</div>`;
+}
+function qOptions(n) {
+  const opts = t('q' + n + '.opts');
+  return Object.keys(opts).map(v =>
+    `<button class="btn btn-secondary" data-action="answer" data-q="q${n}" data-v="${v}" data-el="q${n}-${v}">${esc(opts[v])}</button>`).join('');
+}
+defScreen('Q1', { frame: 'sandra', cond: '*', label: 'Fragebogen 1 · Wie einfach?', render: () => qWrap(1, `
+  <div class="scale">${[1, 2, 3, 4, 5, 6, 7].map(v => `<button data-action="answer" data-q="q1" data-v="${v}" data-el="q1-${v}">${v}</button>`).join('')}</div>
+  <div class="scale-lbl"><span>${t('q1.min')}</span><span>${t('q1.max')}</span></div>`) });
+defScreen('Q2', { frame: 'sandra', cond: '*', label: 'Fragebogen 2 · Kosten', render: () => qWrap(2, qOptions(2)) });
+defScreen('Q3', { frame: 'sandra', cond: '*', label: 'Fragebogen 3 · Wer sieht die Daten?', render: () => qWrap(3, qOptions(3)) });
+defScreen('Q3b', { frame: 'sandra', cond: 'B', label: 'Fragebogen 3b · Was darf Plateful tun? (nur B)', render: () => qWrap('3b', qOptions('3b')) });
+defScreen('Q4', { frame: 'sandra', cond: '*', label: 'Fragebogen 4 · Was noch tun? (Freitext)', render: () => qWrap(4, `
+  <textarea data-bind="q4" aria-label="${esc(t('q4'))}">${val('q4')}</textarea>
+  <button class="btn btn-primary" data-action="answer" data-q="q4" data-el="q4-next" style="background:var(--ink)">${t('q.next')}</button>`) });
+defScreen('Q5', { frame: 'sandra', cond: '*', label: 'Fragebogen 5 · Würdest du das machen?', render: () => qWrap(5, qOptions(5)) });
+defScreen('Q-done', { frame: 'sandra', cond: '*', label: 'Fragebogen · Danke', render: () =>
+  `<div class="q-done"><div class="big-ok">✓</div><h2 style="margin:0">${t('q.done')}</h2></div>` });
+
+function startQuestionnaire(reason) {
+  state.run.ended = true;
+  state.view = 'sandra';
+  logEvent('q-start', { frame: 'sandra', value: reason });
+  go('sandra', 'Q1');
+}
+
+/* =========================================================
+   Start screens
+   ========================================================= */
+function leaStartScreen() {
+  if (isA()) return 'L0';
+  return state.settings.leaStart === 'pdf' ? 'L1b' : 'L0';
+}
+function sandraStartScreen() { return isA() ? 'mail-inbox' : 'home'; }
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function currentScreen(frame) {
+  const id = state.run[frame].screen;
+  if (id && screens[id]) return id;
+  return frame === 'lea' ? leaStartScreen() : sandraStartScreen();
+}
+function renderFrame(frame) {
+  const vp = document.getElementById('vp-' + frame);
+  const id = currentScreen(frame);
+  const html = screens[id].render();
+  // status bar / home indicator take the colour of the app that is open
+  vp.closest('.screen').dataset.kind = /^\s*<div class="home"/.test(html) ? 'home'
+    : /^\s*<div class="(app-head|urlbar)"/.test(html) ? 'chrome' : 'plain';
+  if (vp._html === html && vp.dataset.screen === id) return; // keep focus/scroll if nothing changed
+  const prev = vp.dataset.screen;
+  vp.innerHTML = html;
+  vp._html = html;
+  vp.dataset.screen = id;
+  if (prev !== id) {
+    vp.scrollTop = 0;
+    vp.classList.remove('enter'); void vp.offsetWidth; vp.classList.add('enter');
+  }
+}
+function renderChrome() {
+  document.querySelectorAll('.lang-toggle [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.settings.lang)));
+  document.documentElement.lang = state.settings.lang;
+  document.body.classList.toggle('mode-sandra', state.settings.mode === 'sandra');
+  document.getElementById('page-title').textContent = t('page.title');
+  document.title = t('page.title');
+  document.getElementById('lbl-lea').textContent = t('frame.lea');
+  document.getElementById('lbl-sandra').textContent = t('frame.sandra');
+  document.getElementById('sw-lea').textContent = t('switch.lea');
+  document.getElementById('sw-sandra').innerHTML = esc(t('switch.sandra')) + (sandraNotifications().length && state.view !== 'sandra' ? '<span class="dot" aria-hidden="true"></span>' : '');
+  ['lea','sandra'].forEach(v => {
+    document.getElementById('sw-' + v).setAttribute('aria-pressed', String(state.view === v));
+    document.getElementById('dev-' + v).classList.toggle('active', state.view === v);
+  });
+  const sb = `<span>${clockTime()}</span><span class="island"></span><span class="icons"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="batt"><i></i></span></span>`;
+  document.querySelectorAll('.statusbar').forEach(el => el.innerHTML = sb);
+  // "I would stop here" – condition A only, not during the questionnaire
+  const qb = document.getElementById('quitbar');
+  qb.classList.toggle('show', isA() && !state.run.ended);
+  qb.querySelector('button').textContent = t('quit');
+  document.getElementById('homebtn').setAttribute('aria-label', t('nav.home'));
+}
+function render() {
+  renderFrame('lea');
+  renderFrame('sandra');
+  renderChrome();
+  renderPanel();
+  save();
+}
+
+/* =========================================================
+   Navigation + actions
+   ========================================================= */
+function go(frame, id, opts) {
+  if (!screens[id]) return;
+  const from = currentScreen(frame);
+  state.run[frame].screen = id;
+  logEvent('screen', { frame, screen: id, from });
+  if (screens[id].onEnter) screens[id].onEnter();
+  if (!(opts && opts.noRender)) render();
+}
+
+const actions = {
+  home() { go('sandra', 'home'); },
+  quit() {
+    logEvent('quit', { frame: 'sandra', screen: currentScreen('sandra') });
+    startQuestionnaire('quit');
+  },
+  answer(el) {
+    const q = el.dataset.q;
+    const v = q === 'q4' ? (state.run.inputs.q4 || '').trim() : el.dataset.v;
+    state.run.answers = state.run.answers || {};
+    state.run.answers[q] = v;
+    logEvent('answer', { frame: 'sandra', key: q, value: v });
+    const order = qOrder(), i = order.indexOf(q);
+    go('sandra', i < order.length - 1 ? 'Q' + order[i + 1].slice(1) : 'Q-done');
+  },
+  openApp(el) {
+    const app = el.dataset.app;
+    const b = state.run.b;
+    if (app === 'mail') go('sandra', 'mail-inbox');
+    else if (app === 'sms') go('sandra', 'sms-list');
+    else if (app === 'web') go('sandra', S().lastWeb || 'web-blank');
+  },
+  openSms(el) { go('sandra', el.dataset.id === 'delivered' ? 'S6' : 'S1'); },
+  delLink() {
+    logEvent('delete-link', { frame: 'sandra', element: 'sms-link-delete' });
+    go('sandra', 'S7');
+  },
+  deleteData() {
+    const b = state.run.b;
+    b.decision = 'no'; b.sentAt = null; b.delivered = false; b.revoked = true; b.deleted = true;
+    logEvent('delete', { frame: 'sandra', element: 'delete-yes' });
+    if (/^L7/.test(currentScreen('lea'))) go('lea', 'L6', { noRender: true });   // Lea no longer sees the data
+    render();
+  },
+  smsLink() {
+    logEvent('sms-link', { frame: 'sandra', element: 'sms-link' });
+    go('sandra', state.run.b.sentAt ? 'S4' : 'S2');
+  },
+  toggleExample() {
+    const b = state.run.b;
+    b.example = !b.example;
+    logEvent('example', { frame: 'sandra', element: 'example', value: b.example });
+    render();
+  },
+  consentYes() {
+    // «Ja» grants the power of attorney: Plateful sends the request, Lea's status switches immediately
+    grantPermission();
+    logEvent('consent', { frame: 'sandra', element: 'yes', value: 'yes' });
+    go('sandra', 'S4');
+  },
+  consentNo() {
+    logEvent('consent', { frame: 'sandra', element: 'no', value: 'no' });
+    go('sandra', 'S2-no');
+  },
+  toggleHow(el) {
+    const b = state.run.b, i = Number(el.dataset.i);
+    b.howOpen = b.howOpen === i ? null : i;
+    if (b.howOpen) logEvent('how-info', { frame: 'sandra', element: 'how-' + i, value: i });
+    render();
+  },
+  toggleFold(el) {
+    const b = state.run.b, k = el.dataset.fold === 'details' ? 'detailsOpen' : 'requestOpen';
+    b[k] = !b[k];
+    if (b[k]) logEvent(el.dataset.fold === 'details' ? 'details-open' : 'request-open', { frame: 'sandra', element: el.dataset.fold });
+    render();
+  },
+  revoke() {
+    const b = state.run.b;
+    b.decision = 'no'; b.sentAt = null; b.delivered = false; b.revoked = true;
+    logEvent('revoke', { frame: 'sandra', element: 'revoke' });
+    render();
+  },
+  recheckGo() { go('sandra', 'S5-login'); },
+  gmLoginB() { go('sandra', 'S5-confirm'); },
+  recheckYes() {
+    state.run.b.recheckOk = true;
+    logEvent('recheckDone', { frame: 'sandra', element: 'recheck-yes', value: 'yes' });
+    render();
+  },
+  recheckNo() {
+    logEvent('recheckDone', { frame: 'sandra', element: 'recheck-no', value: 'no' });
+    go('sandra', 'mail-inbox');
+  },
+  openMail(el) {
+    const m = mailById(el.dataset.id);
+    if (!m) return;
+    if (m.id === 'gmcheck' && !state.run.b.recheckStarted) {
+      state.run.b.recheckStarted = true;
+      logEvent('recheckStart', { frame: 'sandra', element: 'mail-gmcheck' });
+    }
+    openMailScreen(m.id);
+    go('sandra', m.screen && screens[m.screen] ? m.screen : 'mail-view');
+  },
+  openAccount() { go('sandra', S().loggedIn ? 'A3-history' : 'A3-login'); },
+  sendReplyA() {
+    S().bounce = true;
+    delete S().read.bounce;
+    go('sandra', 'mail-inbox');
+  },
+  gmLogin() { go('sandra', 'A3-history'); },
+  gmPdf(el) {
+    S().pwMonth = el.dataset.month;
+    state.run.inputs['gm.pdfpw'] = '';
+    logEvent('pdf-prompt', { frame: 'sandra', element: 'pdf-' + el.dataset.month });
+    render();
+  },
+  gmPdfOpen() {
+    const r = S();
+    const ym = r.pwMonth;
+    r.saved[ym] = true; r.lastSaved = ym; r.pwMonth = null;
+    logEvent('pdf-saved', { frame: 'sandra', element: 'pdf-' + ym });
+    render();
+  },
+  gmPdfCancel() { S().pwMonth = null; render(); },
+  leaImport() {
+    if (isA()) return go('lea', 'A4-import');
+    go('lea', B().delivered ? 'L7' : B().invitedAt ? 'L6' : 'L1');
+  },
+  sendInvite() {
+    B().invitedAt = TODAY;
+    logEvent('invite', { frame: 'lea', element: 'invite-send' });
+    go('lea', 'L6');
+  },
+  remind() {
+    if (B().reminded) return;
+    B().reminded = true;
+    delete B().smsRead.reminder;
+    logEvent('remind', { frame: 'lea', element: 'remind' });
+    render();
+  },
+  csvOpen() { B().csvOpen = true; logEvent('csv-open', { frame: 'lea' }); render(); },
+  csvClose() { B().csvOpen = false; render(); },
+};
+
+document.addEventListener('click', (e) => {
+  const dev = e.target.closest('.device');
+  if (!dev) return;
+  const frame = dev.dataset.frame;
+  const el = e.target.closest('[data-go],[data-action]');
+  // A tap inside a sheet should not trigger the backdrop's data-go
+  if (el && el.classList.contains('overlay') && e.target.closest('[data-stop]')) return;
+  const tapEl = e.target.closest('button,a,input,select,textarea,label,[data-el]');
+  logEvent('tap', { frame, screen: currentScreen(frame), element: tapEl ? (tapEl.dataset.el || tapEl.dataset.action || tapEl.dataset.go || tapEl.id || tapEl.tagName.toLowerCase()) : 'background' });
+  if (!el) return;
+  e.preventDefault();
+  if (el.dataset.go) go(frame, el.dataset.go);
+  else if (actions[el.dataset.action]) actions[el.dataset.action](el, frame);
+});
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset && e.target.dataset.bind;
+  if (!k) return;
+  state.run.inputs[k] = e.target.value;
+  save();
+});
+
+document.getElementById('switcher').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]');
+  if (!b) return;
+  state.view = b.dataset.view;
+  logEvent('view', { view: state.view });
+  render();
+});
+
+/* =========================================================
+   Logging (core; metrics + questionnaire in step 5)
+   ========================================================= */
+function pid() { return 'P' + String(state.participant).padStart(2, '0'); }
+function logEvent(type, data) {
+  state.logs.push(Object.assign({
+    ts: new Date().toISOString(),
+    participant: pid(),
+    cond: state.settings.cond,
+    leaStart: state.settings.leaStart,
+    recheck: state.settings.recheck,
+    lang: state.settings.lang,
+    type,
+  }, data || {}));
+}
+
+/* =========================================================
+   Test panel
+   ========================================================= */
+const panel = document.getElementById('panel');
+function seg(name, options, current) {
+  return `<div class="seg">${options.map(([v, label]) =>
+    `<button type="button" data-set="${name}" data-val="${v}" aria-pressed="${String(String(current) === String(v))}">${esc(label)}</button>`).join('')}</div>`;
+}
+function renderPanel() {
+  const s = state.settings;
+  const isB = s.cond === 'B';
+  const jumpList = ['lea', 'sandra'].map(fr => {
+    const items = Object.values(screens).filter(sc => sc.frame === fr && !sc.hidden && (sc.cond === '*' || sc.cond === s.cond));
+    return `<div class="grp">${pt(fr)}</div>` + items.map(sc => `<button type="button" data-jump="${sc.id}">${esc(sc.label)}</button>`).join('');
+  }).join('');
+  panel.innerHTML = `
+    <button class="close" data-panel="close" aria-label="Schliessen">×</button>
+    <h3>${pt('title')}</h3>
+    <div class="pid">${pt('person')}: <b>${pid()}</b></div>
+    <fieldset><legend>${pt('view')}</legend>${seg('mode', [['both', pt('viewBoth')], ['sandra', pt('viewSandra')]], s.mode || 'both')}${s.mode === 'sandra' ? `<div class="hint">${pt('viewHint')}</div>` : ''}</fieldset>
+    <fieldset><legend>${pt('cond')}</legend>${seg('cond', [['A', pt('condA')], ['B', pt('condB')]], s.cond)}</fieldset>
+    <fieldset ${isB ? '' : 'disabled style="opacity:.5"'}><legend>${pt('start')}</legend>${seg('leaStart', [['import', pt('startImport')], ['pdf', pt('startPdf')]], s.leaStart)}</fieldset>
+    <fieldset ${isB ? '' : 'disabled style="opacity:.5"'}><legend>${pt('recheck')}</legend>${seg('recheck', [[false, pt('off')], [true, pt('on')]], s.recheck)}</fieldset>
+    <fieldset><legend>${pt('lang')}</legend>${seg('lang', [['de', 'DE'], ['en', 'EN']], s.lang)}</fieldset>
+    <fieldset><legend>${pt('time')}</legend><button type="button" class="pbtn" data-panel="timejump" ${isB ? '' : 'disabled'}>${pt('timeBtn')}</button>${isB ? '' : `<div class="hint">${pt('onlyB')}</div>`}</fieldset>
+    <fieldset ${isB ? '' : 'disabled style="opacity:.5"'}><legend>${pt('leaCtl')}</legend>
+      <button type="button" class="pbtn" data-panel="leaInvite" ${isB && !state.run.b.invitedAt ? '' : 'disabled'}>${pt('leaInvite')}</button>
+      <button type="button" class="pbtn" data-panel="leaRemind" ${isB && state.run.b.invitedAt && !state.run.b.reminded && !state.run.b.decision ? '' : 'disabled'}>${pt('leaRemind')}</button>
+    </fieldset>
+    <fieldset><legend>${pt('quest')}</legend><button type="button" class="pbtn" data-panel="qstart">${pt('questBtn')}</button>${currentMetric()}</fieldset>
+    <fieldset><legend>${pt('jump')}</legend><div class="jump">${jumpList}</div></fieldset>
+    <fieldset><legend>${pt('reset')}</legend><button type="button" class="pbtn" data-panel="reset">${pt('resetBtn')} (→ P${String(state.participant + 1).padStart(2, '0')})</button></fieldset>
+    <fieldset><legend>${pt('exp')}</legend>
+      <button type="button" class="pbtn" data-panel="json">${pt('expJson')}</button>
+      <button type="button" class="pbtn" data-panel="csv">${pt('expCsv')}</button>
+      <button type="button" class="pbtn" data-panel="csvEvents">${pt('expCsvEvents')}</button>
+      <button type="button" class="pbtn" data-panel="copyCsv">${pt('copyCsv')}</button>
+      <button type="button" class="pbtn" data-panel="copyJson">${pt('copyJson')}</button>
+      ${exportBoxText != null ? `<textarea class="export-box" id="export-box" readonly>${esc(exportBoxText)}</textarea>` : ''}
+    </fieldset>
+    <div class="hint">${pt('hint')}</div>`;
+}
+panel.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  if (b.dataset.set) {
+    const k = b.dataset.set;
+    let v = b.dataset.val;
+    if (k === 'recheck') v = (v === 'true');
+    const changed = state.settings[k] !== v;
+    state.settings[k] = v;
+    if (changed) {
+      logEvent('setting', { key: k, value: v });
+      if (k === 'cond' || k === 'leaStart') newRun('setting');
+    }
+    render();
+  } else if (b.dataset.jump) {
+    const sc = screens[b.dataset.jump];
+    state.view = sc.frame;
+    if (sc.frame === 'sandra') state.run.ended = /^Q/.test(sc.id);
+    go(sc.frame, sc.id);
+  } else if (b.dataset.panel === 'close') {
+    togglePanel(false);
+  } else if (b.dataset.panel === 'reset') {
+    if (!confirm(pt('confirmReset'))) return;
+    state.participant += 1;
+    state.view = 'lea';
+    newRun('reset');
+    render();
+    toast(pt('resetDone') + ': ' + pid());
+  } else if (b.dataset.panel === 'timejump') {
+    timeJump();
+  } else if (b.dataset.panel === 'json') {
+    exportJSON();
+  } else if (b.dataset.panel === 'csv') {
+    exportCSV();
+  } else if (b.dataset.panel === 'csvEvents') {
+    exportEventsCSV();
+  } else if (b.dataset.panel === 'leaInvite') {
+    actions.sendInvite();
+  } else if (b.dataset.panel === 'leaRemind') {
+    actions.remind();
+  } else if (b.dataset.panel === 'copyCsv') {
+    const rows = summarize();
+    copyText(csvOf(rows, rows.length ? Object.keys(rows[0]) : ['participant']).replace(/^\ufeff/, ''));
+  } else if (b.dataset.panel === 'copyJson') {
+    copyText(JSON.stringify({ exported: new Date().toISOString(), summary: summarize(), events: state.logs }, null, 2));
+  } else if (b.dataset.panel === 'qstart') {
+    togglePanel(false);
+    startQuestionnaire('facilitator');
+  }
+});
+document.getElementById('panel-backdrop').addEventListener('click', () => togglePanel(false));
+
+function togglePanel(force) {
+  const open = force != null ? force : !document.body.classList.contains('panel-open');
+  document.body.classList.toggle('panel-open', open);
+  panel.setAttribute('aria-hidden', String(!open));
+}
+// Language toggle in the page header (same effect as the language setting in the test panel)
+document.querySelector('.lang-toggle').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lang]');
+  if (!b || b.dataset.lang === state.settings.lang) return;
+  state.settings.lang = b.dataset.lang;
+  logEvent('setting', { key: 'lang', value: b.dataset.lang });
+  render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 't' && e.key !== 'T') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const a = document.activeElement;
+  if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
+  togglePanel();
+});
+(function () {
+  let taps = [];
+  document.getElementById('page-title').addEventListener('click', () => {
+    const now = Date.now();
+    taps = taps.filter(x => now - x < 700);
+    taps.push(now);
+    if (taps.length >= 3) { taps = []; togglePanel(); }
+  });
+})();
+
+/* Participant mode has no heading to triple-tap: hold the home indicator for 1 s instead */
+(function () {
+  const hb = document.getElementById('homebtn');
+  let timer = null, fired = false;
+  const start = () => { fired = false; clearTimeout(timer); timer = setTimeout(() => { fired = true; togglePanel(true); }, 900); };
+  const stop = () => clearTimeout(timer);
+  hb.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hb.addEventListener(ev, stop));
+  hb.addEventListener('click', (e) => { if (fired) { e.stopPropagation(); e.preventDefault(); fired = false; } }, true);
+  hb.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+
+/* Clipboard export (works where file downloads are blocked, e.g. in the shared online version) */
+let exportBoxText = null;
+function copyText(text) {
+  const ok = () => { exportBoxText = null; renderPanel(); toast(pt('copied')); };
+  const manual = () => {
+    exportBoxText = text; renderPanel(); toast(pt('copyManual'));
+    const box = document.getElementById('export-box');
+    if (box) { box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); }
+  };
+  const legacy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const done = document.execCommand('copy'); ta.remove();
+      done ? ok() : manual();
+    } catch (e) { manual(); }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, legacy);
+    else legacy();
+  } catch (e) { legacy(); }
+}
+
+function timeJump() {
+  if (isA()) return;
+  setDelivered();
+  logEvent('timejump', { key: 'delivered', value: true });
+  // Lea sees the result in her status tracker (step 4 ✓); Sandra's S6 SMS follows in step 4
+  const l = currentScreen('lea');
+  if (!/^L6|^L7/.test(l)) go('lea', 'L6', { noRender: true });
+  render();
+  toast(state.settings.lang === 'en' ? 'Time jump: Grünmarkt delivered' : 'Zeitsprung: Grünmarkt hat geliefert');
+}
+
+/* =========================================================
+   Export
+   ========================================================= */
+function download(name, text, type) {
+  try {
+    const blob = new Blob([text], { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  } catch (e) { alert('Export fehlgeschlagen: ' + e.message); }
+}
+function stamp() { return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); }
+/* ---------- Metrics (§5): one row per participant × condition (latest run) ----------
+   Start: B = Lea sends the invitation (S0 appears) · A = start of the run (Sandra in her inbox)
+   End:   B = Sandra taps «Ja, ich erlaube das» · A = "Ich würde hier aufhören", otherwise start of questionnaire
+   Taps:  all taps in Sandra's frame between start and end (inclusive)
+   Identity check (variant, B): measured separately from recheckStart (mail opened) to recheckDone */
+function summarize() {
+  const groups = new Map();
+  state.logs.forEach(ev => {
+    const k = ev.participant + '|' + ev.cond;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(ev);
+  });
+  const out = [];
+  groups.forEach(evs => {
+    let i0 = 0;
+    evs.forEach((e, i) => { if (e.type === 'run-start') i0 = i; });
+    const run = evs.slice(i0), cond = run[0].cond;
+    const find = type => run.find(e => e.type === type);
+    const startEv = cond === 'B' ? find('invite') : run[0];
+    let endEv, endType;
+    const yesEv = run.find(e => e.type === 'consent' && e.value === 'yes');
+    if (cond === 'B') { endEv = yesEv; endType = endEv ? 'yes' : ''; }
+    else { endEv = find('quit'); endType = endEv ? 'quit' : ''; if (!endEv) { endEv = find('q-start'); endType = endEv ? 'end' : ''; } }
+    const t0 = startEv ? Date.parse(startEv.ts) : null, t1 = endEv ? Date.parse(endEv.ts) : null;
+    const taps = (t0 != null && t1 != null)
+      ? run.filter(e => e.type === 'tap' && e.frame === 'sandra' && Date.parse(e.ts) >= t0 && Date.parse(e.ts) <= t1).length : '';
+    const rs = find('recheckStart'), rd = find('recheckDone');
+    const r0 = rs ? Date.parse(rs.ts) : null, r1 = rd ? Date.parse(rd.ts) : null;
+    const ans = {};
+    run.filter(e => e.type === 'answer').forEach(e => { ans[e.key] = e.value; });
+    const last = run[run.length - 1];
+    out.push({
+      participant: run[0].participant, cond,
+      leaStart: cond === 'B' ? last.leaStart : '', recheck: cond === 'B' ? last.recheck : '', lang: last.lang,
+      start: startEv ? startEv.ts : '', end: endEv ? endEv.ts : '', end_type: endType,
+      seconds: (t0 != null && t1 != null) ? Math.round((t1 - t0) / 100) / 10 : '',
+      seconds_from_first_tap: (() => {
+        if (t0 == null || t1 == null) return '';
+        const first = run.find(e => e.type === 'tap' && e.frame === 'sandra' && Date.parse(e.ts) >= t0 && Date.parse(e.ts) <= t1);
+        return first ? Math.round((t1 - Date.parse(first.ts)) / 100) / 10 : '';
+      })(),
+      taps_sandra: taps,
+      reached_yes: cond === 'B' ? (yesEv ? 'yes' : 'no') : '',
+      example: run.filter(e => e.type === 'example' && e.value === true).length,
+      details_open: run.filter(e => e.type === 'details-open').length,
+      request_open: run.filter(e => e.type === 'request-open').length,
+      how_info: run.filter(e => e.type === 'how-info').map(e => e.value).join(' '),
+      no_thanks: run.filter(e => e.type === 'consent' && e.value === 'no').length,
+      revoke: run.filter(e => e.type === 'revoke').length,
+      delete: run.filter(e => e.type === 'delete').length,
+      privacy: run.filter(e => e.type === 'tap' && e.element === 'privacy').length,
+      quit: run.filter(e => e.type === 'quit').length,
+      reminder: run.filter(e => e.type === 'remind').length,
+      recheck_result: rd ? rd.value : '',
+      recheck_seconds: (r0 != null && r1 != null) ? Math.round((r1 - r0) / 100) / 10 : '',
+      recheck_taps: (r0 != null && r1 != null)
+        ? run.filter(e => e.type === 'tap' && e.frame === 'sandra' && Date.parse(e.ts) >= r0 && Date.parse(e.ts) <= r1).length : '',
+      q1_easy: ans.q1 || '', q2_cost: ans.q2 || '', q3_who: ans.q3 || '', q3b_may: ans.q3b || '', q4_todo: ans.q4 || '', q5_would: ans.q5 || '',
+    });
+  });
+  return out;
+}
+function csvOf(rows, cols) {
+  const q = v => { if (v == null) return ''; const s = String(v); return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return '﻿' + [cols.join(',')].concat(rows.map(r => cols.map(c => q(r[c])).join(','))).join('\n');
+}
+function exportJSON() {
+  download(`plateful-log-${stamp()}.json`, JSON.stringify({ exported: new Date().toISOString(), summary: summarize(), events: state.logs }, null, 2), 'application/json');
+}
+function exportCSV() {
+  const rows = summarize();
+  const cols = rows.length ? Object.keys(rows[0]) : ['participant'];
+  download(`plateful-summary-${stamp()}.csv`, csvOf(rows, cols), 'text/csv');
+}
+function exportEventsCSV() {
+  const cols = ['ts', 'participant', 'cond', 'leaStart', 'recheck', 'lang', 'type', 'frame', 'screen', 'from', 'element', 'key', 'value', 'view'];
+  download(`plateful-events-${stamp()}.csv`, csvOf(state.logs, cols), 'text/csv');
+}
+function currentMetric() {
+  const row = summarize().find(r => r.participant === pid() && r.cond === state.settings.cond);
+  if (!row) return '';
+  const done = row.seconds !== '';
+  return `<div class="metric">${done
+    ? `${pt('mTime')}: <b>${row.seconds} s</b> (${pt('mActive')}: <b>${row.seconds_from_first_tap} s</b>) · ${pt('mTaps')}: <b>${row.taps_sandra}</b> (${row.end_type})`
+    : pt('mRunning')}${row.q1_easy ? `<br>${pt('mAnswers')}: ${[row.q1_easy, row.q2_cost, row.q3_who, row.q5_would].join(' · ')}` : ''}</div>`;
+}
+
+/* =========================================================
+   Misc
+   ========================================================= */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+render();
+</script>
+</body>
+</html>
